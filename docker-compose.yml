@@ -1,101 +1,22 @@
 # =====================================================================
-# Temple Trust Management System — Local Development Stack
+# Temple Trust Management System — Application Runtime
 # =====================================================================
 #
-# Purpose:  Stand up the runtime substrate for local development.
-#           Brings up Redis, optional Postgres (auto-skipped when
-#           DATABASE_URL is set), and the PHP runtime (Phase 2 Dockerfile).
+# This base stack owns only the Laravel application processes. It does not
+# start PostgreSQL or Redis. The database is supplied through DATABASE_URL;
+# Redis is supplied through REDIS_HOST/REDIS_URL.
 #
-# Doctrine: this stack is for LOCAL DEV ONLY. Production runs against
-#           Neon PostgreSQL + hosted Redis (REDIS_URL/DATABASE_URL).
-#           Do not deploy this docker-compose to a server.
+# Local development:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 #
-# Usage:
-#   docker compose up -d   # start (uses .env for all configuration)
-#   docker compose down     # stop
-#   docker compose down -v # stop + wipe volumes (fresh state)
+# VPS deployment with the Nhost data substrate:
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
 #
-# ─── ENVIRONMENT FILE ─────────────────────────────────────────────────
-# This stack reads from .env — the single source of truth for all
-# configuration. All environment variables are defined there.
-#
-# ─── DATABASE MODE (AUTO-DETECT) ──────────────────────────────────────
-# The app/worker containers read DATABASE_URL from .env to decide
-# which database mode to run in:
-#
-#   LOCAL mode  — DATABASE_URL is empty/unset
-#                 → app talks to local `postgres` container
-#                 → `php artisan migrate --force` runs on container start
-#                 → uses discrete DB_HOST=postgres, DB_PORT=5432 etc.
-#
-#   NEON mode   — DATABASE_URL is set to a Neon connection string
-#                 → app talks directly to Neon via DATABASE_URL
-#                 → skips `php artisan migrate` (Neon already migrated)
-#                 → discards DB_HOST to avoid local Postgres shadowing
-#                 → the local `postgres` container still starts (cheap, idle)
-#                 but is NOT used by the app/worker containers
-#
+# The Nhost database cutover is deliberately separate from this stack.
 # =====================================================================
 
 services:
-  # ── Redis (Phase 2 — fast-path cache + queue + idempotency) ────────
-  redis:
-    image: redis:7-alpine
-    container_name: temple-trust-redis
-    restart: unless-stopped
-    env_file:
-      - .env
-    command:
-      - redis-server
-      - --requirepass
-      - ${REDIS_PASSWORD}
-      - --appendonly
-      - yes
-      - --appendfsync
-      - everysec
-      - --maxmemory
-      - 256mb
-      - --maxmemory-policy
-      - allkeys-lru
-    # No host ports: app/worker reach redis as `redis:6379` on the internal
-    # compose network. Nothing on the host needs this port published.
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "PING"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 2s
-
-  # ── PostgreSQL (Phase 0.5 — Neon-shaped local schema) ───────────────
-  # Always started; in NEON mode the app ignores it. Kept as a fallback
-  # for ops who want to test DB locally without depending on Neon uptime.
-  postgres:
-    image: postgres:15-alpine
-    container_name: temple-trust-postgres
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      POSTGRES_DB: ${DB_DATABASE:-temple_trust}
-      POSTGRES_USER: ${DB_USERNAME:-temple_trust}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev}
-    # No host ports: the app runs in NEON mode against Neon directly, so
-    # the container stays as an idle local fallback, reachable only via
-    # the internal compose network (e.g. `docker compose exec`).
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-temple_trust} -d ${DB_DATABASE:-temple_trust}"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
-  # ── PHP runtime (Phase 2 — Dockerfile builds ext-redis + extensions) ─
-  # DATABASE_MODE is computed from .env at compose time. The
-  # bootstrap script inlined in `command` then decides whether to run
-  # `migrate` and what DB_HOST the app should see.
+  # ── PHP runtime ───────────────────────────────────────────────────────
   app:
     build:
       context: .
@@ -107,32 +28,21 @@ services:
       - .env
     volumes:
       - .:/app
-    # Public DNS resolvers — override the host DNS because the corporate
-    # DNS server returns REFUSED for *.aws.neon.tech domains. Cloudflare
-    # (1.1.1.1) and Google (8.8.8.8) both resolve Neon pooler endpoints.
+    # Public DNS resolvers override the host DNS because the corporate DNS
+    # server returns REFUSED for the current Neon pooler domain.
     dns:
       - 1.1.1.1
       - 8.8.8.8
     ports:
-      # Localhost-only: Nginx (host process) proxies via 127.0.0.1:8000.
-      # The public internet must only ever reach Nginx (:80/:443).
+      # Localhost-only: Nginx proxies to 127.0.0.1:8000.
       - "127.0.0.1:8000:8000"
-    depends_on:
-      redis:
-        condition: service_healthy
+    # Schema changes are an explicit operator action. Container startup never
+    # runs migrations against an attached or local database.
     command: >
       sh -c "composer install --no-interaction --prefer-dist &&
-             if [ -z \"$$DATABASE_URL\" ]; then
-               echo '[container] LOCAL mode: running migrations against local Postgres';
-               php artisan migrate --force;
-             else
-               echo '[container] NEON mode: skipping migrate (Neon already migrated)';
-             fi &&
              php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
 
-  # ── Queue worker (Phase 2 — processes queued jobs) ──────────────────
-  # Runs `php artisan queue:work redis` continuously.
-  # In NEON mode, talks directly to Neon via DATABASE_URL.
+  # ── Queue worker ─────────────────────────────────────────────────────
   worker:
     build:
       context: .
@@ -144,18 +54,12 @@ services:
       - .env
     volumes:
       - .:/app
-    depends_on:
-      redis:
-        condition: service_healthy
     command: >
       sh -c "composer install --no-interaction --prefer-dist &&
              php artisan queue:work redis --sleep=3 --tries=3 --timeout=60"
 
-  # ── Receipts worker (dedicated) ──────────────────────────────────────
-  # Owns receipt generation: consumes ONLY the `receipts` queue.
-  # Receipt work is isolated from the default worker so a receipt backlog
-  # can never starve other jobs (and vice versa). Receipt generation is a
-  # financial artifact, so the worker timeout is generous.
+  # ── Receipts worker ──────────────────────────────────────────────────
+  # Consumes only the receipts queue so receipt work cannot starve other jobs.
   receipts-worker:
     build:
       context: .
@@ -167,16 +71,11 @@ services:
       - .env
     volumes:
       - .:/app
-    depends_on:
-      redis:
-        condition: service_healthy
     command: >
       sh -c "composer install --no-interaction --prefer-dist &&
              php artisan queue:work redis --queue=receipts --sleep=3 --tries=3 --timeout=120"
 
-  # ── Scheduler (schedule:work) ────────────────────────────────────────
-  # Runs Laravel's scheduler loop: Redis diagnostics + receipts:reconcile
-  # (the backfill safety net for missed receipt generation).
+  # ── Scheduler ────────────────────────────────────────────────────────
   scheduler:
     build:
       context: .
@@ -188,13 +87,6 @@ services:
       - .env
     volumes:
       - .:/app
-    depends_on:
-      redis:
-        condition: service_healthy
     command: >
       sh -c "composer install --no-interaction --prefer-dist &&
              php artisan schedule:work"
-
-volumes:
-  redis-data:
-  postgres-data:

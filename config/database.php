@@ -7,8 +7,8 @@ return [
 
     'connections' => [
         // ════════════════════════════════════════════════════════════════════
-        // PRIMARY CONNECTION BLOCK — drives both local Docker Postgres and
-        // production Neon via a single configuration path.
+        // PRIMARY CONNECTION BLOCK — drives external PostgreSQL connections,
+        // including production Neon, via a single configuration path.
         //
         // HOW IT WORKS:
         //   - Set DB_CONNECTION=pgsql  (the default — never needs changing)
@@ -28,9 +28,9 @@ return [
         // ─── Canonical config (Phase A & B completion) ──────────────────────
         // Laravel's parseUrlConfig merges URL-parsed values into the config
         // but does NOT override discrete values. So when DB_HOST is unset
-        // (Neon mode — host comes from DATABASE_URL), the host stays null
-        // and the URL parse path fills it in. When DB_HOST IS set (local
-        // mode — `postgres`), Laravel uses that.
+        // (URL mode — host comes from DATABASE_URL), the host stays null and
+        // the URL parse path fills it in. When DB_HOST IS set, Laravel uses
+        // the discrete connection values.
         'pgsql' => [
             'driver'           => 'pgsql',
             'url'              => env('DATABASE_URL'),
@@ -58,8 +58,8 @@ return [
             //   'verify-full'→ REQUIRE + verify CA + verify hostname
             //
             // Neon enforces sslmode=require; we set it as the hard default.
-            // Override via DB_SSLMODE env var (set to empty for local Docker
-            // Postgres without TLS).
+            // Override via DB_SSLMODE env var (set to empty only for a
+            // self-hosted PostgreSQL endpoint that does not offer TLS).
             'sslmode'          => env('DB_SSLMODE', 'require') ?: null,
         ],
 

@@ -223,6 +223,29 @@ Development environments utilize Neon PostgreSQL as the primary managed database
 
 Production deployments may continue using Neon or migrate to a self-managed PostgreSQL deployment depending on operational requirements.
 
+The compose stack does not start PostgreSQL. `DATABASE_URL` supplies the
+database connection, and container startup never runs migrations. Database
+schema changes remain explicit operator actions.
+
+Redis remains required for queues, idempotency fast paths, webhook replay
+protection, the CMS page cache, the sitemap cache, and runtime diagnostics.
+Its ownership depends on the deployment:
+
+```bash
+# Local development: start an application-owned Redis container.
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+
+# VPS: use the Redis service on the Nhost substrate network.
+docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+```
+
+The VPS overlay attaches every application process to `nhost-kamesh-net`.
+The substrate Redis service is reachable as `redis` and has no published host
+port. Its `volatile-lru` policy may evict expiring cache and dedupe keys, but
+does not silently evict non-expiring queue entries. Moving the application
+database from Neon to the Nhost PostgreSQL service is a separate cutover and
+is not performed by either compose file.
+
 The application is designed to remain infrastructure-independent through Laravel's abstraction layers.
 
 Future deployment targets may include VPS environments, cloud virtual machines, containerized infrastructure, or managed hosting providers.

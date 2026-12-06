@@ -1,0 +1,51 @@
+# Local development overlay: provides an application-owned Redis instance.
+# Production does not use this file; Redis belongs to the VPS data substrate.
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: temple-trust-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command:
+      - sh
+      - -c
+      - >-
+        exec redis-server
+        --requirepass "$$REDIS_PASSWORD"
+        --appendonly yes
+        --appendfsync everysec
+        --maxmemory 256mb
+        --maxmemory-policy volatile-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli --no-auth-warning PING"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+
+  app:
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  receipts-worker:
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis-data:

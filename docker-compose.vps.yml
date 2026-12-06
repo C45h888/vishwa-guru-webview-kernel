@@ -1,0 +1,29 @@
+# VPS overlay: attach the application processes to the Nhost substrate
+# network. The substrate owns Redis and publishes no Redis host port.
+
+services:
+  app:
+    networks:
+      - default
+      - substrate
+
+  worker:
+    networks:
+      - default
+      - substrate
+
+  receipts-worker:
+    networks:
+      - default
+      - substrate
+
+  scheduler:
+    networks:
+      - default
+      - substrate
+
+networks:
+  default:
+  substrate:
+    name: nhost-kamesh-net
+    external: true

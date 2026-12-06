@@ -43,7 +43,7 @@ final class NeonConnectionConfig
      *   - DB_CONNECTION=neon   (alias; also resolves to pgsql block at runtime)
      *
      * Falls back to discrete DB_HOST / DB_DATABASE / DB_USERNAME env keys
-     * when DATABASE_URL is absent (local Docker Postgres workflow).
+     * when DATABASE_URL is absent (discrete PostgreSQL connection workflow).
      *
      * Role is read from NEON_ROLE env key (owner=DDL only, app=runtime).
      * NeonConnectionConfig itself does NOT prevent DDL on the app role —
