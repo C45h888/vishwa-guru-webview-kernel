@@ -148,7 +148,6 @@ Public-disk paths are relative to `storage/app/public/`. The home-page
 canonical images are served directly from
 `storage/app/public/cms-media-upscaled/canonical/` — the DB surface is
 aligned to that filesystem state by the idempotent maintenance script
-`align_home_images.php` (supports `--dry-run`).
 
 `/legal` is content-only: no hero banner editor surface exists, so the
 page intentionally carries no `heroBanners` payload. The structured

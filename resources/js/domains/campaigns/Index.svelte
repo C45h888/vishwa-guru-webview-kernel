@@ -97,21 +97,21 @@
      */
     const PILLAR_COPY = [
         {
-            src: '/storage/cms-media-upscaled/canonical/kids-event.png',
+            src: '/media/kids-event.png',
             alt: 'Daily annadanam at the schools',
             eyebrow: 'Ongoing \u00b7 daily',
             title: 'Sustain the schools: food, water, events',
             body: 'Every school day the trust provides daily annadanam for children in need of care — including blind and deaf pupils on free education. Contributions sustain meals, drinking water, and school events.',
         },
         {
-            src: '/storage/cms-media-upscaled/canonical/LAND.jpg',
+            src: '/media/LAND.jpg',
             alt: 'Open land near the proposed campus site',
             eyebrow: 'Campus · land acquisition',
             title: 'Acquire the land for the new campus',
             body: 'Alongside the schools, the trust is raising funds to acquire land near Nanjangud, outside Mysore, for the proposed healing and service campus. The land is under discussion; construction begins after it is secured.',
         },
         {
-            src: '/storage/cms-media-upscaled/canonical/GAUSHALA.jpg',
+            src: '/media/GAUSHALA.jpg',
             alt: 'Illustrative concept for a future Gaushala and temple campus',
             eyebrow: 'Campus · future stage',
             title: 'Build the Gaushala, temple, and cow care',

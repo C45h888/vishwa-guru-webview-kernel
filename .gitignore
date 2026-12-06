@@ -60,3 +60,14 @@ resources/js/shared/lib/inertia.generated.ts
 /vite.config.d.ts
 /resources/js/**/*.js
 /resources/js/**/*.js.map
+
+storage/app/public/cms-media-upscaled/ig-content-pipeline
+storage/app/public/cms-media-upscaled/_archive
+storage/app/receipts
+storage/logs
+storage/framework
+tests
+tools
+storage/app/public/cms-media-upscaled/_bin
+storage/app/public/cms-media-upscaled/
+storage/app/public/cms-media-upscaled/_assessments

@@ -68,13 +68,8 @@ Public read surface: `/campaigns` (`Public\Campaigns\IndexController` →
 `campaigns/Show`). Admin authoring under `/admin/campaigns/*`.
 
 The campaigns index renders three static editorial "pillar" cards above the
-grid. The card **copy** is Svelte-local; the card **images** are canonical
-public-media assets hydrated server-side into the `pillarMedia` prop. Their
-media ids are declared once in `config/campaigns.php` and seeded idempotently
-by `align_campaign_images.php` (canonical files under
-`storage/app/public/cms-media-upscaled/canonical/`). `index.php`-time
-resolution goes through Cms `PublicMediaPresentationService`, so the images
-serve via `/media/{id}` like every other public media surface.
+grid. The card copy is Svelte-local and no longer references static canonical
+media paths.
 
 ## Tests
 

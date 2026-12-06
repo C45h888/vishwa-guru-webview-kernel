@@ -4,29 +4,28 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public\Events;
 
-use App\Events\Contracts\EventsQueryContract;
 use App\Cms\Services\PublicMediaPresentationService;
+use App\Events\Contracts\EventsQueryContract;
 use App\Seo\Contracts\SeoMetaContract;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Browse page for temple events.
  *
- * Surface is fully DB-driven. The 32-article journal catalog from
- * app/Events/Content/event-articles.php is no longer merged here —
- * the journal routes were removed when the events surface was
- * thinned to its 4 canonical entries (see routes/events.php and
- * align_events.php for the seed surface). Each event card on this
- * page resolves its banner through PublicMediaPresentationService,
- * which points at /media/{cms_media_id} → file_assets.storage_path,
- * i.e. storage/app/public/cms-media-upscaled/canonical/<file>.
+ * The surface is DB-driven and event banners are resolved through the
+ * public media presentation service.
  */
 final class IndexController
 {
-    public function __invoke(EventsQueryContract $events, PublicMediaPresentationService $media, SeoMetaContract $seo): Response
-    {
-        $page = max(1, (int) request()->query('page', 1));
+    public function __invoke(
+        Request $request,
+        EventsQueryContract $events,
+        PublicMediaPresentationService $media,
+        SeoMetaContract $seo,
+    ): Response {
+        $page = max(1, (int) $request->query('page', 1));
         $perPage = 12;
         $upcomingLimit = 12;
 

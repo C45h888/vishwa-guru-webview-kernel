@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\Legal\DocumentController as LegalDocumentControl
 use App\Http\Controllers\Public\CmsMedia\ShowController as CmsMediaShowController;
 use App\Http\Controllers\Public\Seo\RobotsController as SeoRobotsController;
 use App\Http\Controllers\Public\Seo\SitemapController as SeoSitemapController;
+use App\Http\Controllers\Auth\NhostCallbackController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -63,6 +64,14 @@ Route::get('/legal/documents/{key}', LegalDocumentController::class)
  */
 Route::get('/robots.txt', SeoRobotsController::class)->name('seo.robots');
 Route::get('/sitemap.xml', SeoSitemapController::class)->name('seo.sitemap');
+
+/*
+ * Nhost Auth return landing stub. Separate from the Laravel admin login at
+ * /login. It receives only a flow label; tickets and tokens are stripped by
+ * the controller and are not used as proof of authentication.
+ */
+Route::get('/auth/callback', NhostCallbackController::class)
+    ->name('auth.nhost.callback');
 
 /*
  * Generic CMS page resolver for /privacy, /terms, /trustee,
