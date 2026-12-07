@@ -24,7 +24,7 @@ final class ReceiptRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new \App\Payments\Infrastructure\Repositories\ReceiptRepository($this->adapter);
+        $this->repo = new \App\Payments\Infrastructure\Repositories\ReceiptRepository($this->adapter, $this->projectId);
     }
 
     public function testSaveFindByIdRoundTrip(): void

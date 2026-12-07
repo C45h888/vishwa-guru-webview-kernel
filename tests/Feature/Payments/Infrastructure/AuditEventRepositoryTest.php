@@ -18,7 +18,7 @@ final class AuditEventRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new AuditEventRepository($this->adapter);
+        $this->repo = new AuditEventRepository($this->adapter, $this->projectId);
     }
 
     public function testAppendReturnsIdAndFindByEntityRoundTrip(): void

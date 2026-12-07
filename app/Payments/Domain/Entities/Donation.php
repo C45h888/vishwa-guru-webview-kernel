@@ -22,7 +22,7 @@ use InvalidArgumentException;
 /**
  * Donation aggregate root.
  *
- * Mirrors the `donations` table defined in `schema-neon/V1-schema.sql`.
+ * Mirrors the `donations` table defined in `schema/V1-schema.sql`.
  * Mutators enforce the schema's state<->timestamp correlation CHECK
  * constraints and the anonymous-no-PII CHECK constraint at the domain
  * layer.

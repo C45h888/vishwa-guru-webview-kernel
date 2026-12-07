@@ -32,7 +32,7 @@ final class ReconcileReceiptsCommandTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->receipts = new ReceiptRepository($this->adapter);
+        $this->receipts = new ReceiptRepository($this->adapter, $this->projectId);
     }
 
     public function testDispatchesEmailJobsForUncompletedDeliveries(): void

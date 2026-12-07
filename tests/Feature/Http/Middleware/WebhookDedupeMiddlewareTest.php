@@ -14,6 +14,7 @@ use App\Redis\Contracts\RedisConnectorContract;
 use App\Shared\Contracts\ConfigurationContract;
 use App\Shared\Support\Clock;
 use App\Shared\Support\SystemClock;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,7 @@ final class WebhookDedupeMiddlewareTest extends TestCase
     {
         return new WebhookEventRepository(
             new LaravelDbAdapter(DB::connection()),
+            ProjectId::fromString((string) config('project.id')),
             new SystemClock(),
         );
     }

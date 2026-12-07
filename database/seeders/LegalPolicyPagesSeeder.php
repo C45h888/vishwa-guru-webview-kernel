@@ -11,6 +11,7 @@ use App\Cms\Domain\ValueObjects\PageBody;
 use App\Cms\Domain\ValueObjects\PageSlug;
 use App\Cms\Infrastructure\Rendering\StaticPageBodyRenderer;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Database\Seeder;
 
 /**
@@ -29,9 +30,11 @@ final class LegalPolicyPagesSeeder extends Seeder
         $adapter = $this->container->make(PersistenceAdapterContract::class);
         $renderer = $this->container->make(StaticPageBodyRenderer::class);
         $cache = $this->container->make(ResolvedPageCacheContract::class);
+        $projectId = $this->container->make(ProjectId::class);
 
         $this->seedPage(
             $adapter,
+            $projectId,
             $renderer,
             $cache,
             TermsPageDefinition::ID,
@@ -45,6 +48,7 @@ final class LegalPolicyPagesSeeder extends Seeder
 
         $this->seedPage(
             $adapter,
+            $projectId,
             $renderer,
             $cache,
             PrivacyPageDefinition::ID,
@@ -65,6 +69,7 @@ final class LegalPolicyPagesSeeder extends Seeder
      */
     private function seedPage(
         PersistenceAdapterContract $adapter,
+        ProjectId $projectId,
         StaticPageBodyRenderer $renderer,
         ResolvedPageCacheContract $cache,
         string $id,
@@ -97,14 +102,14 @@ final class LegalPolicyPagesSeeder extends Seeder
                 homepage_content, about_page_content, legal_page_content,
                 state, is_homepage, display_order,
                 published_at, last_published_at,
-                created_at, updated_at, created_by, updated_by
+                created_at, updated_at, created_by, updated_by, project_id
              ) VALUES (
                 :id, :slug, :title, :meta_description,
                 :body_json, :body_html, :seo_metadata,
                 NULL, NULL, NULL,
                 'published', FALSE, :display_order,
                 :now, :now,
-                :now, :now, 'system', 'system'
+                :now, :now, 'system', 'system', :project_id
              )
              ON CONFLICT (slug) WHERE deleted_at IS NULL DO UPDATE SET
                 title              = EXCLUDED.title,
@@ -129,6 +134,7 @@ final class LegalPolicyPagesSeeder extends Seeder
                 'seo_metadata' => $seoJson,
                 'display_order' => $displayOrder,
                 'now' => $now,
+                'project_id' => $projectId->value(),
             ],
         );
 

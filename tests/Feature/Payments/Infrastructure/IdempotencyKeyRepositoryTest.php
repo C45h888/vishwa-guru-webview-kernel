@@ -18,7 +18,7 @@ final class IdempotencyKeyRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new IdempotencyKeyRepository($this->adapter);
+        $this->repo = new IdempotencyKeyRepository($this->adapter, $this->projectId);
     }
 
     public function testSaveFindByKeyRoundTrip(): void

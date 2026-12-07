@@ -9,6 +9,7 @@ use App\Cms\Domain\Enums\PageReferenceType;
 use App\Cms\Domain\Repositories\StaticPageReferenceRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 /**
@@ -22,6 +23,7 @@ final class EloquentStaticPageReferenceRepository implements StaticPageReference
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {
     }
 
@@ -97,9 +99,9 @@ final class EloquentStaticPageReferenceRepository implements StaticPageReference
             'INSERT INTO static_page_references (
                 id, static_page_id, reference_type, reference_id,
                 display_order, context, created_at
-            ) VALUES (
+            , project_id) VALUES (
                 :id, :pid, :rtype, :rid, :dorder, :ctx, :created
-            )',
+            , :project_id)',
             [
                 'id' => $row['id'],
                 'pid' => $row['static_page_id'],
@@ -108,6 +110,7 @@ final class EloquentStaticPageReferenceRepository implements StaticPageReference
                 'dorder' => $row['display_order'],
                 'ctx' => $row['context'],
                 'created' => $row['created_at'],
+                'project_id' => $this->projectId->value(),
             ],
         );
         if ($exec->isFailure()) {

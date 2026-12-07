@@ -8,6 +8,7 @@ use App\Cms\Domain\Entities\HeroBanner;
 use App\Cms\Domain\Repositories\HeroBannerRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -22,6 +23,7 @@ final class EloquentHeroBannerRepository implements HeroBannerRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {
     }
 
@@ -75,12 +77,12 @@ final class EloquentHeroBannerRepository implements HeroBannerRepositoryContract
             image_file_id, mobile_image_file_id, state, display_order,
             starts_at, ends_at, created_at, updated_at,
             deleted_at, created_by, updated_by
-        ) VALUES (
+        , project_id) VALUES (
             :id, :title, :subtitle, :cta_label, :cta_url,
             :image_file_id, :mobile_image_file_id, :state, :display_order,
             :starts_at, :ends_at, :created_at, :updated_at,
             :deleted_at, :created_by, :updated_by
-        )';
+        , :project_id)';
 
         $exec = $this->adapter->execute($sql, $this->rowToParams($row));
         if ($exec->isFailure()) {
@@ -157,11 +159,17 @@ final class EloquentHeroBannerRepository implements HeroBannerRepositoryContract
     {
         $now = (new DateTimeImmutable())->format(DATE_ATOM);
         $exec = $this->adapter->execute(
-            'INSERT INTO hero_banner_pages (hero_banner_id, static_page_id, display_order, created_at)
-             VALUES (:bid, :pid, :ord, :now)
+            'INSERT INTO hero_banner_pages (hero_banner_id, static_page_id, display_order, created_at, project_id)
+             VALUES (:bid, :pid, :ord, :now, :project_id)
              ON CONFLICT (hero_banner_id, static_page_id)
              DO UPDATE SET display_order = EXCLUDED.display_order',
-            ['bid' => $bannerId->value(), 'pid' => $pageId->value(), 'ord' => $displayOrder, 'now' => $now],
+            [
+                'bid' => $bannerId->value(),
+                'pid' => $pageId->value(),
+                'ord' => $displayOrder,
+                'now' => $now,
+                'project_id' => $this->projectId->value(),
+            ],
         );
         if ($exec->isFailure()) {
             throw new RuntimeException(
@@ -206,6 +214,7 @@ final class EloquentHeroBannerRepository implements HeroBannerRepositoryContract
             'deleted_at' => $row['deleted_at'],
             'created_by' => $row['created_by'],
             'updated_by' => $row['updated_by'],
+            'project_id' => $this->projectId->value(),
         ];
     }
 

@@ -8,7 +8,7 @@ namespace App\Payments\Domain\Enums;
  * The delivery lifecycle of a Receipt.
  *
  * The string values match the `receipts.delivery_status` column from
- * schema-neon/V1-schema.sql. ReceiptStateMachine owns transition rules.
+ * schema/V1-schema.sql. ReceiptStateMachine owns transition rules.
  *
  * Receipt content (file_asset_id, receipt_number, content_hash, issued_at,
  * donation_id, transaction_id) is SEPARATE from delivery state and is

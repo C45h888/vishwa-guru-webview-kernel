@@ -6,6 +6,7 @@ namespace App\Payments\Infrastructure\Repositories;
 
 use App\Payments\Domain\Repositories\AuditEventRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -13,6 +14,7 @@ final class AuditEventRepository implements AuditEventRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function append(
@@ -42,16 +44,17 @@ final class AuditEventRepository implements AuditEventRepositoryContract
             entity_type, entity_id, request_id,
             ip_address, user_agent,
             occurred_at, metadata
-        ) VALUES (
+        , project_id) VALUES (
             :id, :actor_type, :actor_id, :action,
             :entity_type, :entity_id, :request_id,
             NULL, NULL,
             :occurred_at, :metadata
-        )';
+        , :project_id)';
 
         $id = 'aud_'.bin2hex(random_bytes(12));
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $id,
             'actor_type' => $actor ?? 'system',
             'actor_id' => null,

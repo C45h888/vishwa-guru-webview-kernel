@@ -7,6 +7,7 @@ namespace App\Payments\Infrastructure\Repositories;
 use App\Payments\Domain\Repositories\FileAssetRepositoryContract;
 use App\Payments\Domain\ValueObjects\FileAssetRecord;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 /**
@@ -27,6 +28,7 @@ final class FileAssetRepository implements FileAssetRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function save(FileAssetRecord $file): void
@@ -38,14 +40,15 @@ final class FileAssetRepository implements FileAssetRepositoryContract
                     storage_disk, storage_path, mime_type, file_size_bytes,
                     file_hash_sha256, purpose, is_public, is_archived,
                     archived_at, metadata, uploaded_at, created_at, updated_at
-                ) VALUES (
+                , project_id) VALUES (
                     :id, :owner_type, :owner_id, :original_filename,
                     :storage_disk, :storage_path, :mime_type, :file_size_bytes,
                     :file_hash_sha256, :purpose, :is_public, :is_archived,
                     :archived_at, :metadata, :uploaded_at, :created_at, :updated_at
-                )';
+                , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id'                => $row['id'],
             'owner_type'        => $row['owner_type'],
             'owner_id'          => $row['owner_id'],

@@ -9,6 +9,7 @@ use App\Cms\Domain\Enums\PublicMediaType;
 use App\Cms\Domain\Repositories\CmsMediaAssetRepositoryContract;
 use App\Cms\Domain\ValueObjects\CmsMediaAssetRecord;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 /**
@@ -30,6 +31,7 @@ final class EloquentCmsMediaAssetRepository implements CmsMediaAssetRepositoryCo
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function save(CmsMediaAssetRecord $asset): void
@@ -42,14 +44,14 @@ final class EloquentCmsMediaAssetRepository implements CmsMediaAssetRepositoryCo
             published_at, archived_at,
             created_at, updated_at, deleted_at,
             created_by, updated_by
-        ) VALUES (
+        , project_id) VALUES (
             :id, :file_asset_id, :media_type, :state,
             :alt_text, :caption, :credit,
             :width, :height, :focal_x, :focal_y, :variant_group_id,
             :published_at, :archived_at,
             :created_at, :updated_at, :deleted_at,
             :created_by, :updated_by
-        )';
+        , :project_id)';
 
         $exec = $this->adapter->execute($sql, $this->rowToParams($row));
         if ($exec->isFailure()) {
@@ -147,6 +149,7 @@ final class EloquentCmsMediaAssetRepository implements CmsMediaAssetRepositoryCo
             'deleted_at' => $row['deleted_at'],
             'created_by' => $row['created_by'],
             'updated_by' => $row['updated_by'],
+            'project_id' => $this->projectId->value(),
         ];
     }
 

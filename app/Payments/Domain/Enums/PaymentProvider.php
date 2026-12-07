@@ -8,7 +8,7 @@ namespace App\Payments\Domain\Enums;
  * Provider codes for the payment gateway layer.
  *
  * The string value MUST match the `code` column of the `payment_providers`
- * table defined in `schema-neon/V1-schema.sql`. The Payments domain uses
+ * table defined in `schema/V1-schema.sql`. The Payments domain uses
  * these codes when persisting `payments.provider_code` and when resolving
  * a concrete `PaymentGatewayContract` implementation through the
  * PaymentProviderSelector.

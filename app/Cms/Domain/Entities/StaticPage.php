@@ -24,7 +24,7 @@ use LogicException;
  * Static Page aggregate root.
  *
  * Mirrors the `static_pages` table defined in
- * `database/schema-neon/V1-schema.sql` lines 257-280.
+ * `database/schema/V1-schema.sql` lines 257-280.
  *
  * Mutators are guarded. Status changes go through
  * `transitionTo()` with the StaticPageStateMachine. Direct mutation of

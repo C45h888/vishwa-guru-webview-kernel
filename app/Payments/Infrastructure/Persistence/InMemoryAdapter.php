@@ -16,7 +16,7 @@ use PDOException;
  * In-memory PDO-backed adapter used for integration tests.
  *
  * Wraps PDO with the sqlite :memory: driver and loads the canonical
- * V1 schema from `schema-neon/V1-schema.sql` on first connect. This
+ * V1 schema from `schema/V1-schema.sql` on first connect. This
  * is the same surface as PostgresAdapter but without sslmode and
  * PostgreSQL-specific type coercions.
  *

@@ -23,7 +23,7 @@ final class FailureStateRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new FailureStateRepository($this->adapter);
+        $this->repo = new FailureStateRepository($this->adapter, $this->projectId);
     }
 
     public function testSaveFindByIdRoundTrip(): void

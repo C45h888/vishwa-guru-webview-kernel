@@ -11,6 +11,7 @@ use App\Payments\Domain\StateMachines\ReceiptStateMachine;
 use App\Payments\Domain\StateMachines\StateTransitionEvent;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -20,6 +21,7 @@ final class ReceiptRepository implements ReceiptRepositoryContract
 
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function findById(EntityId $id): ?Receipt
@@ -114,7 +116,7 @@ final class ReceiptRepository implements ReceiptRepositoryContract
             delivered_at, delivery_channel, delivery_status, delivery_address,
             delivery_metadata, metadata, created_at, updated_at, deleted_at,
             access_token
-        ) VALUES (
+        , project_id) VALUES (
             :id, :receipt_number, :donation_id, :payment_id, :campaign_id,
             :campaign_title_snapshot, :donor_name, :donor_email, :donor_pan,
             :donor_address, :amount_minor, :currency_code, :amount_in_words,
@@ -124,9 +126,10 @@ final class ReceiptRepository implements ReceiptRepositoryContract
             :delivered_at, :delivery_channel, :delivery_status, :delivery_address,
             :delivery_metadata, :metadata, :created_at, :updated_at, :deleted_at,
             :access_token
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'receipt_number' => $row['receipt_number'],
             'donation_id' => $row['donation_id'],

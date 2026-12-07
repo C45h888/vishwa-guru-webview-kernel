@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * SQLite translation for the Gallery + Events tables.
  *
- * Source of truth (Postgres DDL): database/schema-neon/V1-schema.sql
+ * Source of truth (Postgres DDL): database/schema/V1-schema.sql
  * lines 762–875 (galleries, gallery_images, events). The PG migration
  * (2026_07_16_000001_) loads V1-schema.sql via DB::unprepared(); this
  * file is the SQLite mirror so DB-backed kernel tests have a real
@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * Companion: 2026_07_16_000005_k_cms_create_cms_tables_sqlite.php.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql
  */
 return new class extends Migration
 {

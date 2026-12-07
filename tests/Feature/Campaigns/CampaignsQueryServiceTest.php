@@ -28,7 +28,7 @@ final class CampaignsQueryServiceTest extends InfrastructureTestCase
         parent::setUp();
 
         $this->service = new CampaignsQueryService(
-            new EloquentCampaignRepository($this->adapter),
+            new EloquentCampaignRepository($this->adapter, $this->projectId),
             $this->adapter,
         );
     }

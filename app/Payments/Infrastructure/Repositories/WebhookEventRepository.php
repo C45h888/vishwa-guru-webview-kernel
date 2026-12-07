@@ -9,6 +9,7 @@ use App\Payments\Domain\Repositories\WebhookEventRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Shared\Support\Clock;
 use App\Shared\Support\IdentifierGenerator;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 use Throwable;
@@ -17,6 +18,7 @@ final class WebhookEventRepository implements WebhookEventRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
         private readonly Clock $clock = new \App\Shared\Support\SystemClock(),
         private readonly IdentifierGenerator $ids = new \App\Shared\Support\UlidGenerator(),
     ) {}
@@ -52,16 +54,17 @@ final class WebhookEventRepository implements WebhookEventRepositoryContract
                         related_payment_id, received_at,
                         processed_at, processing_error, retry_count,
                         created_at, updated_at, expires_at
-                    ) VALUES (
+                    , project_id) VALUES (
                         :id, :provider_code, :provider_event_id, :event_type,
                         :payload, :headers, :signature_verified,
                         NULL, :received_at,
                         NULL, NULL, 0,
                         :created_at, :updated_at, :expires_at
-                    )
+                    , :project_id)
                     ON CONFLICT (provider_code, provider_event_id) DO NOTHING';
 
             $params = [
+            'project_id' => $this->projectId->value(),
                 'id'                 => $id,
                 'provider_code'      => $provider->value,
                 'provider_event_id'  => $providerEventId,
@@ -141,13 +144,13 @@ final class WebhookEventRepository implements WebhookEventRepositoryContract
             related_payment_id, received_at,
             processed_at, processing_error, retry_count,
             created_at, updated_at
-        ) VALUES (
+        , project_id) VALUES (
             :id, :provider_code, :provider_event_id, :event_type,
             :payload, :headers, NULL, :signature_verified,
             :related_payment_id, :received_at,
             NULL, :processing_error, 0,
             :created_at, :updated_at
-        )
+        , :project_id)
         ON CONFLICT (provider_code, provider_event_id) DO UPDATE SET
             event_type = EXCLUDED.event_type,
             payload = EXCLUDED.payload,
@@ -162,6 +165,7 @@ final class WebhookEventRepository implements WebhookEventRepositoryContract
         $id = 'wev_'.bin2hex(random_bytes(12));
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $id,
             'provider_code' => $provider->value,
             'provider_event_id' => $providerEventId,

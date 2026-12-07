@@ -10,6 +10,7 @@ use App\Payments\Domain\Enums\TransactionStatus;
 use App\Payments\Domain\Repositories\FailureStateRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -17,6 +18,7 @@ final class FailureStateRepository implements FailureStateRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function findById(EntityId $id): ?FailureState
@@ -111,14 +113,15 @@ final class FailureStateRepository implements FailureStateRepositoryContract
             failure_metadata, first_failed_at, last_failed_at, retry_count,
             next_retry_at, max_retries, resolved_at, resolution_notes,
             resolved_by, created_at, updated_at
-        ) VALUES (
+        , project_id) VALUES (
             :id, :payment_id, :classification, :failure_code, :failure_reason,
             :failure_metadata, :first_failed_at, :last_failed_at, :retry_count,
             :next_retry_at, :max_retries, :resolved_at, :resolution_notes,
             :resolved_by, :created_at, :updated_at
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'payment_id' => $row['payment_id'],
             'classification' => $row['classification'],

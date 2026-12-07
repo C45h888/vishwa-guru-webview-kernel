@@ -8,7 +8,7 @@ use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\Contracts\RepositoryRegistryContract;
 use App\Persistence\Infrastructure\LaravelDbAdapter;
 use App\Persistence\Infrastructure\RepositoryRegistry;
-use App\Persistence\Neon\ValueObjects\NeonConnectionConfig;
+use App\Persistence\Postgres\ValueObjects\PostgresConnectionConfig;
 use App\Shared\Contracts\ConfigurationContract;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,12 +44,13 @@ final class PersistenceServiceProvider extends ServiceProvider
         // resolvable — see [phase-1-deviations.md] note about the latent defect.
         $this->app->singleton(RepositoryRegistryContract::class, RepositoryRegistry::class);
 
-        // AXIS B — Neon-specific value objects.
+        // AXIS B — PostgreSQL connection value object.
         // Singleton: parsed once per request from ConfigurationContract.
-        // Used by NeonDiagnosticsProbe (which reads it for the role + sslmode)
-        // and by NeonPingCommand (which prints the metadata).
-        $this->app->singleton(NeonConnectionConfig::class, function ($app) {
-            return NeonConnectionConfig::fromConfig(
+        // Used by PostgresDiagnosticsProbe (which reads it for the role +
+        // sslmode + transport) and by PostgresPingCommand (which prints the
+        // metadata).
+        $this->app->singleton(PostgresConnectionConfig::class, function ($app) {
+            return PostgresConnectionConfig::fromConfig(
                 $app->make(ConfigurationContract::class),
             );
         });
@@ -70,7 +71,7 @@ final class PersistenceServiceProvider extends ServiceProvider
         return [
             PersistenceAdapterContract::class,
             RepositoryRegistryContract::class,
-            NeonConnectionConfig::class,
+            PostgresConnectionConfig::class,
         ];
     }
 }

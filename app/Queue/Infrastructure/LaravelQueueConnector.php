@@ -6,6 +6,7 @@ namespace App\Queue\Infrastructure;
 
 use App\Queue\Contracts\QueueConnectorContract;
 use App\Queue\ValueObjects\QueuedJob;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Support\Facades\Queue;
 use Throwable;
@@ -31,6 +32,7 @@ final class LaravelQueueConnector implements QueueConnectorContract
 {
     public function __construct(
         private readonly QueueFactory $factory,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function dispatch(QueuedJob $job): string
@@ -174,6 +176,10 @@ final class LaravelQueueConnector implements QueueConnectorContract
                             'request_fingerprint' => substr(hash('sha256', $key), 0, 64),
                             'expires_at'  => now()->addSeconds($ttlSeconds),
                             'created_at'  => now(),
+                            // idempotency_keys.project_id is NOT NULL with no
+                            // default; this database-driver fallback must
+                            // stamp the same scope the repositories do.
+                            'project_id'  => $this->projectId->value(),
                         ]);
                     // insertOrIgnore returns the number of inserted rows.
                     // 1 = we own this slot; 0 = duplicate.

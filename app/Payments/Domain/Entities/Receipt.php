@@ -18,7 +18,7 @@ use InvalidArgumentException;
 /**
  * Receipt aggregate root.
  *
- * Mirrors the `receipts` table defined in `schema-neon/V1-schema.sql`.
+ * Mirrors the `receipts` table defined in `schema/V1-schema.sql`.
  * Receipts are immutable once issued for all financial fields;
  * only delivery-tracking fields may be updated, and ONLY via
  * transitionDelivery() with a ReceiptStateMachine.

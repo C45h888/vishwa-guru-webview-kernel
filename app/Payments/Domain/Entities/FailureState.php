@@ -16,7 +16,7 @@ use InvalidArgumentException;
 /**
  * FailureState aggregate root.
  *
- * Mirrors the `failure_states` table defined in `schema-neon/V1-schema.sql`.
+ * Mirrors the `failure_states` table defined in `schema/V1-schema.sql`.
  * FailureStates are IMMUTABLE for content fields (failure_code, classification,
  * first_failed_at). Only retry/resolution tracking may be updated.
  *

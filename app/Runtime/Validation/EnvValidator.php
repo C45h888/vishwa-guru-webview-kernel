@@ -142,8 +142,6 @@ final class EnvValidator
             'QUEUE_CONNECTION' => true,
             'REDIS_HOST' => false,
             'REDIS_URL' => false,
-            'NEON_BRANCH' => false,
-            'NEON_ROLE' => false,
             'RAZORPAY_KEY_ID' => false,
             'RAZORPAY_KEY_SECRET' => false,
             'RAZORPAY_WEBHOOK_SECRET' => false,
@@ -168,8 +166,6 @@ final class EnvValidator
             'QUEUE_CONNECTION' => true,
             'REDIS_HOST' => false,
             'REDIS_URL' => false,
-            'NEON_BRANCH' => false,
-            'NEON_ROLE' => false,
             'RAZORPAY_KEY_ID' => false,
             'RAZORPAY_KEY_SECRET' => false,
             'RAZORPAY_WEBHOOK_SECRET' => false,
@@ -198,7 +194,7 @@ final class EnvValidator
             'APP_KEY' => true,
             'APP_URL' => true,
             'DB_CONNECTION' => true,
-            'DATABASE_URL' => true,   // OR DB_HOST — but Neon prod uses DATABASE_URL
+            'DATABASE_URL' => true,   // OR DB_HOST — see OR_GROUPS
             'DB_HOST' => false,
             'CACHE_STORE' => true,
             'QUEUE_CONNECTION' => true,
@@ -212,8 +208,11 @@ final class EnvValidator
             'REDIS_CACHE_DB' => true,
             'REDIS_QUEUE_DB' => true,
             'REDIS_SESSION_DB' => true,
-            'NEON_BRANCH' => true,
-            'NEON_ROLE' => true,
+            // Project scope. Every project-scoped write resolves
+            // App\Shared\ValueObjects\ProjectId, and CmsServiceProvider::boot()
+            // resolves it eagerly — so a missing PROJECT_ID is a boot failure,
+            // not a runtime one. Fail here with a clear message instead.
+            'PROJECT_ID' => true,
             'RAZORPAY_KEY_ID' => true,
             'RAZORPAY_KEY_SECRET' => true,
             'RAZORPAY_WEBHOOK_SECRET' => true,

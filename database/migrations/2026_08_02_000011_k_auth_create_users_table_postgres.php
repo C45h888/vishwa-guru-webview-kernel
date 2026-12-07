@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * Phase 4: Admin Kernel — canonical PostgreSQL users table.
  *
  * Source of truth for the schema lives on Neon PostgreSQL (br-shiny-poetry-aow2d8mt)
- * and is applied via the Neon MCP server. This migration mirrors the schema
+ * and is applied via the substrate server. This migration mirrors the schema
  * shape so the Laravel migration tracker is consistent for `migrate:status`,
  * CI, and any environment that boots against PG.
  *

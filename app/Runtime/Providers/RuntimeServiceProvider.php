@@ -7,14 +7,14 @@ namespace App\Runtime\Providers;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Runtime\Console\Commands\EnvironmentListCommand;
 use App\Runtime\Console\Commands\RuntimeStatusCommand;
-use App\Persistence\Neon\Console\NeonPingCommand;
+use App\Persistence\Postgres\Console\PostgresPingCommand;
 use App\Runtime\Diagnostics\CacheHealthProbe;
 use App\Runtime\Diagnostics\DatabaseHealthProbe;
 use App\Runtime\Diagnostics\HealthCheckAggregator;
 use App\Runtime\Diagnostics\HealthProbe;
 use App\Runtime\Diagnostics\KernelSnapshotFactory;
 use App\Runtime\Diagnostics\QueueHealthProbe;
-use App\Persistence\Neon\Diagnostics\NeonDiagnosticsProbe;
+use App\Persistence\Postgres\Diagnostics\PostgresDiagnosticsProbe;
 use App\Runtime\Failure\Contracts\FailureReportingContract;
 use App\Runtime\Failure\FailureRouter;
 use App\Runtime\Failure\Handlers\BootFailureHandler;
@@ -91,7 +91,7 @@ final class RuntimeServiceProvider extends ServiceProvider
         $app->bind(DatabaseHealthProbe::class);
         $app->bind(CacheHealthProbe::class);
         $app->bind(QueueHealthProbe::class);
-        $app->bind(NeonDiagnosticsProbe::class);
+        $app->bind(PostgresDiagnosticsProbe::class);
 
         // Tag the concrete probe classes for the aggregator's iterable dependency.
         $app->tag(
@@ -99,7 +99,7 @@ final class RuntimeServiceProvider extends ServiceProvider
                 DatabaseHealthProbe::class,
                 CacheHealthProbe::class,
                 QueueHealthProbe::class,
-                NeonDiagnosticsProbe::class,
+                PostgresDiagnosticsProbe::class,
             ],
             'runtime.health_probe',
         );
@@ -145,7 +145,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             $this->commands([
                 RuntimeStatusCommand::class,
                 EnvironmentListCommand::class,
-                NeonPingCommand::class,
+                PostgresPingCommand::class,
             ]);
         }
     }
@@ -173,7 +173,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             DatabaseHealthProbe::class,
             CacheHealthProbe::class,
             QueueHealthProbe::class,
-            NeonDiagnosticsProbe::class,
+            PostgresDiagnosticsProbe::class,
             HealthCheckAggregator::class,
             // Failure
             FailureStateMachine::class,
@@ -189,7 +189,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             // Console
             RuntimeStatusCommand::class,
             EnvironmentListCommand::class,
-            NeonPingCommand::class,
+            PostgresPingCommand::class,
         ];
     }
 }

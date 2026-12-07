@@ -8,6 +8,7 @@ use App\Cms\Domain\Entities\ContactInformation;
 use App\Cms\Domain\Repositories\ContactInformationRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 /**
@@ -21,6 +22,7 @@ final class EloquentContactInformationRepository implements ContactInformationRe
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {
     }
 
@@ -77,10 +79,10 @@ final class EloquentContactInformationRepository implements ContactInformationRe
             'INSERT INTO contact_information (
                 id, label, contact_type, value, is_primary, display_order,
                 metadata, created_at, updated_at, deleted_at
-            ) VALUES (
+            , project_id) VALUES (
                 :id, :label, :ctype, :value, :primary, :dorder,
                 :meta, :created, :updated, :deleted
-            )',
+            , :project_id)',
             [
                 'id' => $row['id'],
                 'label' => $row['label'],
@@ -92,6 +94,7 @@ final class EloquentContactInformationRepository implements ContactInformationRe
                 'created' => $row['created_at'],
                 'updated' => $row['updated_at'],
                 'deleted' => $row['deleted_at'],
+                'project_id' => $this->projectId->value(),
             ],
         );
         if ($exec->isFailure()) {

@@ -8,7 +8,7 @@ namespace App\Payments\Domain\Enums;
  * Donation lifecycle states.
  *
  * The string values MUST match the `donation_state` PostgreSQL enum defined
- * in `schema-neon/V1-schema.sql`. The donations table also enforces a
+ * in `schema/V1-schema.sql`. The donations table also enforces a
  * CHECK constraint that each state MUST have its corresponding timestamp
  * populated (e.g. state='completed' => completed_at IS NOT NULL).
  *

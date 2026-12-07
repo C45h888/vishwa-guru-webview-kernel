@@ -9,7 +9,7 @@ namespace App\Cms\Domain\Enums;
  * `static_page_references.reference_type`.
  *
  * String values match the PostgreSQL `page_reference_type` enum defined
- * in `database/schema-neon/V1-schema.sql` line 146-150 exactly.
+ * in `database/schema/V1-schema.sql` line 146-150 exactly.
  *
  * V1 only resolves CAMPAIGN (the Payments kernel exposes the read-side
  * contract via Shape A bridge). GALLERY_IMAGE and EVENT are reserved

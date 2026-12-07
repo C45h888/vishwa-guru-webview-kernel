@@ -32,7 +32,7 @@ final readonly class FileAssetRecord
 {
     private const VALID_OWNER_TYPES = [
         // Mirrors the PostgreSQL `file_owner_type` enum (source of truth —
-        // see schema-neon/V1-schema.sql §11). Kept in lockstep so PHP-side
+        // see schema/V1-schema.sql §11). Kept in lockstep so PHP-side
         // validation (FileAssetRecord::create) never accepts a value the DB
         // will reject.
         'donation',

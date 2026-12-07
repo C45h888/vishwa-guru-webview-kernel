@@ -8,6 +8,7 @@ use App\Events\Domain\DTOs\EventDetailDTO;
 use App\Events\Domain\DTOs\EventSummaryDTO;
 use App\Events\Domain\Repositories\EventRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -23,7 +24,7 @@ use RuntimeException;
  *
  * `isUpcoming` is computed at DTO build time as `$startsAt >= $now`.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 829-875
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 829-875
  *
  * @implements EventRepositoryContract
  */
@@ -38,6 +39,7 @@ final class EloquentEventRepository implements EventRepositoryContract
 
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {
     }
 
@@ -473,15 +475,16 @@ final class EloquentEventRepository implements EventRepositoryContract
                     venue, venue_address, state,
                     published_at, completed_at, is_featured, display_order,
                     metadata, created_by, updated_by, created_at, updated_at
-                ) VALUES (
+                , project_id) VALUES (
                     :id, :slug, :title, :description, :short_description,
                     :banner_file_id, :starts_at, :ends_at, :timezone,
                     :venue, :venue_address, :state,
                     :published_at, :completed_at, :is_featured, :display_order,
                     :metadata, :created_by, :updated_by, :created_at, :updated_at
-                ) RETURNING id';
+                , :project_id) RETURNING id';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id'                  => $row['id'],
             'slug'                => (string) $row['slug'],
             'title'               => (string) $row['title'],

@@ -8,6 +8,7 @@ use App\Campaigns\Domain\DTOs\CampaignDetailDTO;
 use App\Campaigns\Domain\DTOs\CampaignSummaryDTO;
 use App\Campaigns\Domain\Repositories\CampaignRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -21,7 +22,7 @@ use RuntimeException;
  *
  * Displayable = state IN ('active','completed') AND deleted_at IS NULL.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 381-424
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 381-424
  *
  * @implements CampaignRepositoryContract
  */
@@ -37,6 +38,7 @@ final class EloquentCampaignRepository implements CampaignRepositoryContract
 
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {
     }
 
@@ -334,15 +336,16 @@ final class EloquentCampaignRepository implements CampaignRepositoryContract
                     state, starts_at, ends_at, display_order,
                     is_featured, cover_image_file_id, metadata,
                     created_by, updated_by, created_at, updated_at
-                ) VALUES (
+                , project_id) VALUES (
                     :id, :slug, :title, :description, :short_description,
                     :category, :currency_code, :target_amount_minor,
                     :state, :starts_at, :ends_at, :display_order,
                     :is_featured, :cover_image_file_id, :metadata,
                     :created_by, :updated_by, :created_at, :updated_at
-                ) RETURNING id';
+                , :project_id) RETURNING id';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id'                   => $row['id'],
             'slug'                 => (string) $row['slug'],
             'title'                => (string) $row['title'],

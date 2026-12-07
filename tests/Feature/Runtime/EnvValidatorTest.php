@@ -64,7 +64,6 @@ final class EnvValidatorTest extends TestCase
         $this->assertFalse($matrix['DB_HOST']);
         $this->assertFalse($matrix['DATABASE_URL']);
         $this->assertFalse($matrix['REDIS_HOST']);
-        $this->assertFalse($matrix['NEON_BRANCH']);
     }
 
     #[Test]

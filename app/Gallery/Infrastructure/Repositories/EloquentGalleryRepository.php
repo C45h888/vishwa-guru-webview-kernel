@@ -25,7 +25,7 @@ use RuntimeException;
  * `image_count` is computed in the same query via a LEFT JOIN against
  * gallery_images, avoiding an N+1 follow-up query per gallery.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 762-789
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 762-789
  *
  * @implements GalleryRepositoryContract
  */

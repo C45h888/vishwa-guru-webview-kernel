@@ -7,6 +7,7 @@ namespace App\Payments\Infrastructure\Repositories;
 use App\Payments\Domain\Repositories\IdempotencyKeyRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Shared\Support\Clock;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use RuntimeException;
 use Throwable;
@@ -15,6 +16,7 @@ final class IdempotencyKeyRepository implements IdempotencyKeyRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
         private readonly Clock $clock = new \App\Shared\Support\SystemClock(),
     ) {}
 
@@ -40,13 +42,14 @@ final class IdempotencyKeyRepository implements IdempotencyKeyRepositoryContract
             $sql = 'INSERT INTO idempotency_keys (
                         key, scope, request_fingerprint,
                         locked_at, created_at, expires_at
-                    ) VALUES (
+                    , project_id) VALUES (
                         :key, :scope, :fingerprint,
                         :locked_at, :created_at, :expires_at
-                    )
+                    , :project_id)
                     ON CONFLICT (key, scope) DO NOTHING';
 
             $params = [
+            'project_id' => $this->projectId->value(),
                 'key'         => $key,
                 'scope'       => $scope,
                 'fingerprint' => substr(hash('sha256', $key . '|' . $scope), 0, 64),
@@ -110,13 +113,14 @@ final class IdempotencyKeyRepository implements IdempotencyKeyRepositoryContract
             key, scope, request_fingerprint, response_status,
             response_body, locked_by, locked_at,
             created_at, completed_at, expires_at
-        ) VALUES (
+        , project_id) VALUES (
             :key, :scope, :request_fingerprint, :response_status,
             :response_body, NULL, NULL,
             :created_at, NULL, :expires_at
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'key' => $key,
             'scope' => $scope,
             'request_fingerprint' => $requestHash,

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * SQLite translation for the 5 CMS-kernel tables.
  *
- * Source of truth (Postgres DDL): database/schema-neon/V1-schema.sql
+ * Source of truth (Postgres DDL): database/schema/V1-schema.sql
  * lines 257–375 (static_pages, hero_banners, hero_banner_pages,
  * static_page_references, contact_information). The PG migration
  * (2026_07_16_000001_) loads V1-schema.sql via DB::unprepared(); this

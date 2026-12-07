@@ -12,7 +12,7 @@ namespace App\Cms\Domain\Enums;
  * the semantics: Updated folds back into Published on the next save.
  *
  * String values match the PostgreSQL `static_page_state` enum defined in
- * `database/schema-neon/V1-schema.sql` line 82-87 exactly.
+ * `database/schema/V1-schema.sql` line 82-87 exactly.
  */
 enum StaticPageState: string
 {

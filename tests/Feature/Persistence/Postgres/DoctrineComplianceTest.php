@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Persistence\Neon;
+namespace Tests\Feature\Persistence\Postgres;
 
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\Attributes\Test;
@@ -10,23 +10,23 @@ use Tests\TestCase;
 
 /**
  * Doctrine compliance — verifies the module boundary between
- * `App\Persistence\Neon\` and `App\Runtime\` is one-directional:
+ * `App\Persistence\Postgres\` and `App\Runtime\` is one-directional:
  *
- *   Runtime ── depends on ──▶ Persistence\Neon (probe implementation)
- *   Persistence\Neon ── does NOT depend on ──▶ Runtime (sees Runtime only via interfaces)
+ *   Runtime ── depends on ──▶ Persistence\Postgres (probe implementation)
+ *   Persistence\Postgres ── does NOT depend on ──▶ Runtime (sees Runtime only via interfaces)
  *
- * The only Persistence\Neon → Runtime coupling permitted is via the
+ * The only Persistence\Postgres → Runtime coupling permitted is via the
  * `HealthProbe` interface (which is the contract Runtime owns). Concrete
  * Runtime classes (FailureRouter, KernelSnapshot, etc.) must not be
- * referenced from Persistence\Neon.
+ * referenced from Persistence\Postgres.
  *
  * This is a static-analysis-flavored test. It scans PHP files in
- * app/Persistence/Neon/ for forbidden imports.
+ * app/Persistence/Postgres/ for forbidden imports.
  */
 final class DoctrineComplianceTest extends TestCase
 {
     /**
-     * Classes that Persistence\Neon MAY import from App\Runtime.
+     * Classes that Persistence\Postgres MAY import from App\Runtime.
      * These are the interface boundaries, not concrete implementations.
      *
      * @return array<int, string>
@@ -45,7 +45,7 @@ final class DoctrineComplianceTest extends TestCase
     }
 
     /**
-     * Concrete Runtime classes that Persistence\Neon MUST NOT import.
+     * Concrete Runtime classes that Persistence\Postgres MUST NOT import.
      *
      * @return array<int, string>
      */
@@ -75,31 +75,33 @@ final class DoctrineComplianceTest extends TestCase
     }
 
     #[Test]
-    public function persistence_neon_does_not_import_forbidden_runtime_concrete_classes(): void
+    public function persistence_postgres_does_not_import_forbidden_runtime_concrete_classes(): void
     {
         $fs = new Filesystem();
-        $neonPath = app_path('Persistence/Neon');
+        $postgresPath = app_path('Persistence/Postgres');
 
-        if (! $fs->isDirectory($neonPath)) {
-            $this->markTestSkipped('App\Persistence\Neon does not exist');
+        if (! $fs->isDirectory($postgresPath)) {
+            $this->markTestSkipped('App\Persistence\Postgres does not exist');
         }
 
         $violations = [];
         $forbidden = $this->forbiddenRuntimeImports();
 
-        foreach ($fs->allFiles($neonPath) as $file) {
+        foreach ($fs->allFiles($postgresPath) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
 
-            $relativePath = str_replace($neonPath . '/', '', $file->getPathname());
+            $relativePath = str_replace($postgresPath . '/', '', $file->getPathname());
             $contents = $fs->get($file->getPathname());
 
             foreach ($forbidden as $forbiddenClass) {
-                // Look for use statements and inline references.
+                // The class names contain backslashes, which PCRE reads as
+                // escapes (\F, \L, \N, \U are not supported). Quote them.
+                $quoted = preg_quote($forbiddenClass, '/');
                 $patterns = [
-                    "/^use\s+{$forbiddenClass}\s*;/m",
-                    "/\\\\{$forbiddenClass}\b/",
+                    '/^use\s+'.$quoted.'\s*;/m',
+                    '/\\\\'.$quoted.'\b/',
                 ];
 
                 foreach ($patterns as $pattern) {
@@ -113,29 +115,29 @@ final class DoctrineComplianceTest extends TestCase
         $this->assertSame(
             [],
             $violations,
-            "Persistence\\Neon must not import concrete Runtime classes (use interfaces only).\n"
+            "Persistence\\Postgres must not import concrete Runtime classes (use interfaces only).\n"
                 . implode("\n", $violations),
         );
     }
 
     #[Test]
-    public function persistence_neon_does_not_import_db_facade_directly(): void
+    public function persistence_postgres_does_not_import_db_facade_directly(): void
     {
         $fs = new Filesystem();
-        $neonPath = app_path('Persistence/Neon');
+        $postgresPath = app_path('Persistence/Postgres');
 
-        if (! $fs->isDirectory($neonPath)) {
-            $this->markTestSkipped('App\Persistence\Neon does not exist');
+        if (! $fs->isDirectory($postgresPath)) {
+            $this->markTestSkipped('App\Persistence\Postgres does not exist');
         }
 
         $violations = [];
 
-        foreach ($fs->allFiles($neonPath) as $file) {
+        foreach ($fs->allFiles($postgresPath) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
 
-            $relativePath = str_replace($neonPath . '/', '', $file->getPathname());
+            $relativePath = str_replace($postgresPath . '/', '', $file->getPathname());
             $contents = $fs->get($file->getPathname());
 
             // Look for actual DB:: calls (not just the word in a comment).
@@ -147,29 +149,29 @@ final class DoctrineComplianceTest extends TestCase
         $this->assertSame(
             [],
             $violations,
-            "Persistence\\Neon must use PersistenceAdapterContract, not DB:: facade.\n"
+            "Persistence\\Postgres must use PersistenceAdapterContract, not DB:: facade.\n"
                 . implode("\n", $violations),
         );
     }
 
     #[Test]
-    public function persistence_neon_does_not_call_env_directly(): void
+    public function persistence_postgres_does_not_call_env_directly(): void
     {
         $fs = new Filesystem();
-        $neonPath = app_path('Persistence/Neon');
+        $postgresPath = app_path('Persistence/Postgres');
 
-        if (! $fs->isDirectory($neonPath)) {
-            $this->markTestSkipped('App\Persistence\Neon does not exist');
+        if (! $fs->isDirectory($postgresPath)) {
+            $this->markTestSkipped('App\Persistence\Postgres does not exist');
         }
 
         $violations = [];
 
-        foreach ($fs->allFiles($neonPath) as $file) {
+        foreach ($fs->allFiles($postgresPath) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
 
-            $relativePath = str_replace($neonPath . '/', '', $file->getPathname());
+            $relativePath = str_replace($postgresPath . '/', '', $file->getPathname());
             $contents = $fs->get($file->getPathname());
 
             // Look for env() calls outside of docblocks.
@@ -184,7 +186,7 @@ final class DoctrineComplianceTest extends TestCase
         $this->assertSame(
             [],
             $violations,
-            "Persistence\\Neon must use ConfigurationContract, not env() directly.\n"
+            "Persistence\\Postgres must use ConfigurationContract, not env() directly.\n"
                 . implode("\n", $violations),
         );
     }

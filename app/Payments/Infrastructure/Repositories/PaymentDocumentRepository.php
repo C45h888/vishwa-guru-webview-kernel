@@ -6,11 +6,15 @@ namespace App\Payments\Infrastructure\Repositories;
 
 use App\Payments\Domain\Repositories\PaymentDocumentRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 final class PaymentDocumentRepository implements PaymentDocumentRepositoryContract
 {
-    public function __construct(private readonly PersistenceAdapterContract $adapter) {}
+    public function __construct(
+        private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
+    ) {}
 
     public function ensureReceiptDocument(string $fileAssetId): void
     {
@@ -18,16 +22,17 @@ final class PaymentDocumentRepository implements PaymentDocumentRepositoryContra
             'INSERT INTO payment_document_assets (
                 id, file_asset_id, document_type, state, access_classification,
                 immutable_at, created_at, updated_at
-             ) VALUES (
+             , project_id) VALUES (
                 :id, :file_asset_id, :document_type, :state, :access_classification,
                 CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-             ) ON CONFLICT (id) DO NOTHING',
+             , :project_id) ON CONFLICT (id) DO NOTHING',
             [
                 'id' => $fileAssetId,
                 'file_asset_id' => $fileAssetId,
                 'document_type' => 'receipt',
                 'state' => 'generated',
                 'access_classification' => 'donor',
+                'project_id' => $this->projectId->value(),
             ],
         );
         if ($result->isFailure()) {
