@@ -15,6 +15,7 @@ use App\Cms\Services\HomepageContentFactory;
 use App\Cms\Services\LegalPageContentFactory;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 /**
@@ -39,6 +40,7 @@ final class EloquentStaticPageRepository implements StaticPageRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
         private readonly HomepageContentFactory $homepageContentFactory,
         private readonly AboutPageContentFactory $aboutPageContentFactory,
         private readonly LegalPageContentFactory $legalPageContentFactory,
@@ -152,15 +154,16 @@ final class EloquentStaticPageRepository implements StaticPageRepositoryContract
             state, is_homepage, display_order,
             published_at, last_published_at, created_at, updated_at,
             deleted_at, created_by, updated_by
-        ) VALUES (
+        , project_id) VALUES (
             :id, :slug, :title, :meta_description, :body_json, :body_html,
             :seo_metadata, :homepage_content, :about_page_content, :legal_page_content,
             :state, :is_homepage, :display_order,
             :published_at, :last_published_at, :created_at, :updated_at,
             :deleted_at, :created_by, :updated_by
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'slug' => $row['slug'],
             'title' => $row['title'],

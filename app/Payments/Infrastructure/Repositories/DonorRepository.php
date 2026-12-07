@@ -8,12 +8,14 @@ use App\Payments\Domain\Entities\Donor;
 use App\Payments\Domain\Repositories\DonorRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 final class DonorRepository implements DonorRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function findById(EntityId $id): ?Donor
@@ -95,16 +97,17 @@ final class DonorRepository implements DonorRepositoryContract
             metadata, first_donation_at, last_donation_at, donation_count,
             lifetime_contribution_minor, notes,
             created_at, updated_at, deleted_at
-        ) VALUES (
+        , project_id) VALUES (
             :id, :full_name, :email, :phone, :country_code,
             :address_line_1, :address_line_2, :city, :state_region, :postal_code,
             :pan_number, :preferred_lang, :preferred_currency, :is_anonymized, :anonymized_at,
             :metadata, :first_donation_at, :last_donation_at, :donation_count,
             :lifetime_contribution_minor, :notes,
             :created_at, :updated_at, :deleted_at
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'full_name' => $row['name'],
             'email' => $row['email'],

@@ -10,6 +10,7 @@ use App\Cms\Domain\Repositories\CmsMediaAssetRepositoryContract;
 use App\Cms\Domain\ValueObjects\CmsMediaAssetRecord;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Shared\Support\UlidGenerator;
+use App\Shared\ValueObjects\ProjectId;
 use DateTimeImmutable;
 use Illuminate\Database\Seeder;
 use Throwable;
@@ -406,14 +407,15 @@ final class GallerySeeder extends Seeder
     {
         $adapter = $this->container->make(PersistenceAdapterContract::class);
         $mediaRepo = $this->container->make(CmsMediaAssetRepositoryContract::class);
+        $projectId = $this->container->make(ProjectId::class);
 
         $this->command->info('GallerySeeder: starting idempotent seed (3 galleries, 36 images).');
 
         // Order matters: file_assets → cms_media_assets (FK) → galleries (FK to media) → gallery_images (FKs to both)
-        $fileAssetIds = $this->seedFileAssets($adapter);
+        $fileAssetIds = $this->seedFileAssets($adapter, $projectId);
         $cmsMediaIds = $this->seedCmsMediaAssets($mediaRepo, $fileAssetIds);
-        $galleryIds = $this->seedGalleries($adapter, $cmsMediaIds);
-        $imageCount = $this->seedGalleryImages($adapter, $galleryIds, $cmsMediaIds);
+        $galleryIds = $this->seedGalleries($adapter, $projectId, $cmsMediaIds);
+        $imageCount = $this->seedGalleryImages($adapter, $projectId, $galleryIds, $cmsMediaIds);
 
         $this->command->info("GallerySeeder: complete — seeded 3 galleries and {$imageCount} images.");
     }
@@ -423,7 +425,7 @@ final class GallerySeeder extends Seeder
      *
      * @return array<string, string>
      */
-    private function seedFileAssets(PersistenceAdapterContract $adapter): array
+    private function seedFileAssets(PersistenceAdapterContract $adapter, ProjectId $projectId): array
     {
         $this->command->info('  → file_assets');
         $now = (new DateTimeImmutable())->format(DATE_ATOM);
@@ -440,14 +442,14 @@ final class GallerySeeder extends Seeder
                     file_size_bytes, file_hash_sha256,
                     purpose, is_public, is_archived, archived_at,
                     metadata, uploaded_at,
-                    created_at, updated_at, deleted_at, uploaded_by
+                    created_at, updated_at, deleted_at, uploaded_by, project_id
                 ) VALUES (
                     :id, :owner_type, :owner_id, :original_filename,
                     :storage_disk, :storage_path, :mime_type,
                     :file_size_bytes, :file_hash_sha256,
                     :purpose, :is_public, :is_archived, :archived_at,
                     :metadata, :uploaded_at,
-                    :now, :now, :deleted_at, :uploaded_by
+                    :now, :now, :deleted_at, :uploaded_by, :project_id
                 )
                 ON CONFLICT (id) DO NOTHING",
                 [
@@ -469,6 +471,7 @@ final class GallerySeeder extends Seeder
                     'now'                => $now,
                     'deleted_at'         => null,
                     'uploaded_by'        => 'system',
+                    'project_id'         => $projectId->value(),
                 ]
             );
             if ($r->isFailure()) {
@@ -535,6 +538,7 @@ final class GallerySeeder extends Seeder
      */
     private function seedGalleries(
         PersistenceAdapterContract $adapter,
+        ProjectId $projectId,
         array $cmsMediaIds,
     ): array {
         $this->command->info('  → galleries');
@@ -550,11 +554,11 @@ final class GallerySeeder extends Seeder
                 "INSERT INTO galleries (
                     id, slug, title, description, cover_image_file_id,
                     state, display_order, is_featured, published_at, metadata,
-                    created_at, updated_at, deleted_at, created_by, updated_by
+                    created_at, updated_at, deleted_at, created_by, updated_by, project_id
                 ) VALUES (
                     :id, :slug, :title, :description, :cover,
                     :state, :display_order, :is_featured, :published_at, :metadata,
-                    :now, :now, :deleted_at, :created_by, :updated_by
+                    :now, :now, :deleted_at, :created_by, :updated_by, :project_id
                 )
                 ON CONFLICT (id) DO NOTHING",
                 [
@@ -572,6 +576,7 @@ final class GallerySeeder extends Seeder
                     'deleted_at'   => null,
                     'created_by'   => 'system',
                     'updated_by'   => 'system',
+                    'project_id'   => $projectId->value(),
                 ]
             );
             if ($r->isFailure()) {
@@ -590,6 +595,7 @@ final class GallerySeeder extends Seeder
      */
     private function seedGalleryImages(
         PersistenceAdapterContract $adapter,
+        ProjectId $projectId,
         array $galleryIds,
         array $cmsMediaIds,
     ): int {
@@ -613,12 +619,12 @@ final class GallerySeeder extends Seeder
                         id, gallery_id, file_asset_id, title, caption, alt_text,
                         photographer_credit, taken_at, display_order, is_featured,
                         state, published_at, metadata,
-                        created_at, updated_at, deleted_at, created_by, updated_by
+                        created_at, updated_at, deleted_at, created_by, updated_by, project_id
                     ) VALUES (
                         :id, :gallery_id, :file_asset_id, :title, :caption, :alt_text,
                         :photographer_credit, :taken_at, :display_order, :is_featured,
                         :state, :published_at, :metadata,
-                        :now, :now, :deleted_at, :created_by, :updated_by
+                        :now, :now, :deleted_at, :created_by, :updated_by, :project_id
                     )
                     ON CONFLICT (id) DO NOTHING",
                     [
@@ -639,6 +645,7 @@ final class GallerySeeder extends Seeder
                         'deleted_at'         => null,
                         'created_by'         => 'system',
                         'updated_by'         => 'system',
+                        'project_id'         => $projectId->value(),
                     ]
                 );
                 if ($r->isFailure()) {

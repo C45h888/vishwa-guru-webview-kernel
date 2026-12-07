@@ -26,7 +26,7 @@ final class DonationRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new DonationRepository($this->adapter);
+        $this->repo = new DonationRepository($this->adapter, $this->projectId);
     }
 
     public function testSaveFindByIdRoundTrip(): void

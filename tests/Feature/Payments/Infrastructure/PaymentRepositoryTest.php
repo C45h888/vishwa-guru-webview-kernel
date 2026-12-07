@@ -24,7 +24,7 @@ final class PaymentRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new PaymentRepository($this->adapter, new PaymentStateMachine());
+        $this->repo = new PaymentRepository($this->adapter, $this->projectId, new PaymentStateMachine());
     }
 
     public function testSaveFindByIdRoundTrip(): void

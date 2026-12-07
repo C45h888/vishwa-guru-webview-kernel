@@ -25,7 +25,7 @@ final class EventsQueryServiceTest extends InfrastructureTestCase
     {
         parent::setUp();
         $this->service = new EventsQueryService(
-            new EloquentEventRepository($this->adapter),
+            new EloquentEventRepository($this->adapter, $this->projectId),
         );
     }
 

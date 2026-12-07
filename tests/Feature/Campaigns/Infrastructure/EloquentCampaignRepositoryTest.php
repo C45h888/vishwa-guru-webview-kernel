@@ -24,7 +24,7 @@ final class EloquentCampaignRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new EloquentCampaignRepository($this->adapter);
+        $this->repo = new EloquentCampaignRepository($this->adapter, $this->projectId);
     }
 
     public function testFindByIdReturnsDetailForDisplayableCampaign(): void

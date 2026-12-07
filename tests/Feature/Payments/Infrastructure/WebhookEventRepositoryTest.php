@@ -18,7 +18,7 @@ final class WebhookEventRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new WebhookEventRepository($this->adapter);
+        $this->repo = new WebhookEventRepository($this->adapter, $this->projectId);
     }
 
     public function testRecordFindByProviderEventIdRoundTrip(): void

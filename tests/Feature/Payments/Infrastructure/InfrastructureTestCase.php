@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Payments\Infrastructure;
 
 use App\Persistence\Infrastructure\LaravelDbAdapter;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,6 +24,8 @@ abstract class InfrastructureTestCase extends TestCase
 
     protected LaravelDbAdapter $adapter;
 
+    protected ProjectId $projectId;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,5 +35,11 @@ abstract class InfrastructureTestCase extends TestCase
         $this->adapter = new LaravelDbAdapter(
             \Illuminate\Support\Facades\DB::connection(),
         );
+
+        // Every project-scoped repository stamps this on INSERT. phpunit.xml
+        // pins PROJECT_ID to a fixed test ULID; the SQLite mirror keeps the
+        // column nullable, so the NOT NULL guarantee is Postgres-only and the
+        // stamp itself is asserted in the repository tests.
+        $this->projectId = ProjectId::fromString((string) config('project.id'));
     }
 }

@@ -7,6 +7,7 @@ namespace App\Queue\Providers;
 use App\Queue\Console\Commands\QueueStatsCommand;
 use App\Queue\Contracts\QueueConnectorContract;
 use App\Queue\Infrastructure\LaravelQueueConnector;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,8 +36,10 @@ final class QueueServiceProvider extends ServiceProvider
         $this->app->singleton(QueueConnectorContract::class, function ($app) {
             /** @var QueueFactory $factory */
             $factory = $app->make(QueueFactory::class);
+            /** @var ProjectId $projectId */
+            $projectId = $app->make(ProjectId::class);
 
-            return new LaravelQueueConnector($factory);
+            return new LaravelQueueConnector($factory, $projectId);
         });
     }
 

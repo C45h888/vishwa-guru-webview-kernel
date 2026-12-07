@@ -26,7 +26,7 @@ final class EloquentEventRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new EloquentEventRepository($this->adapter);
+        $this->repo = new EloquentEventRepository($this->adapter, $this->projectId);
     }
 
     public function testFindByIdReturnsDetailForPublishedEvent(): void

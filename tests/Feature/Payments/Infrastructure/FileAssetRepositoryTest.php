@@ -23,7 +23,7 @@ final class FileAssetRepositoryTest extends InfrastructureTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repo = new FileAssetRepository($this->adapter);
+        $this->repo = new FileAssetRepository($this->adapter, $this->projectId);
     }
 
     private function makeFileAsset(

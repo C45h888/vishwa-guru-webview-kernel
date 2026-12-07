@@ -65,6 +65,16 @@
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>
+        <!--
+            Project scope. Every project-scoped repository write resolves
+            App\Shared\ValueObjects\ProjectId from config(project.id); without
+            this the first write in the suite would throw
+            ConfigurationException::missingKey('project.id'). The value is a
+            fixed test ULID — it is never asserted against production data.
+        -->
+        <env name="PROJECT_ID" value="01K0TEST000000000000000000" force="true"/>
+        <server name="PROJECT_ID" value="01K0TEST000000000000000000" force="true"/>
+
         <env name="SHARED_IDENTIFIER_STRATEGY" value="ulid" force="true"/>
         <env name="SHARED_DEFAULT_CURRENCY" value="INR" force="true"/>
         <env name="SHARED_CLOCK_IMPLEMENTATION" value="system" force="true"/>

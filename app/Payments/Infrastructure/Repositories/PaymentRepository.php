@@ -13,6 +13,7 @@ use App\Payments\Domain\StateMachines\PaymentStateMachine;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
 use App\Shared\Support\Result;
+use App\Shared\ValueObjects\ProjectId;
 
 /**
  * @implements PaymentRepositoryContract
@@ -21,6 +22,7 @@ final class PaymentRepository implements PaymentRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
         private readonly PaymentStateMachine $stateMachine,
     ) {}
 
@@ -107,7 +109,7 @@ final class PaymentRepository implements PaymentRepositoryContract
             cancelled_at, expired_at, last_failure_code,
             last_failure_reason, idempotency_key,
             raw_provider_response, created_at, updated_at, deleted_at
-        ) VALUES (
+        , project_id) VALUES (
             :id, :donation_id, :provider_code, :amount_minor, :currency_code,
             :status, :amount_captured_minor, :amount_refunded_minor,
             :fee_minor, :tax_minor, :method, :method_detail,
@@ -118,9 +120,10 @@ final class PaymentRepository implements PaymentRepositoryContract
             :cancelled_at, :expired_at, :last_failure_code,
             :last_failure_reason, :idempotency_key,
             :raw_provider_response, :created_at, :updated_at, :deleted_at
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'donation_id' => $row['donation_id'],
             'provider_code' => $row['provider_code'],

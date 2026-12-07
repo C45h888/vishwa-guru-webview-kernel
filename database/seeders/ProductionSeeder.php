@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Persistence\Contracts\PersistenceAdapterContract;
+use App\Shared\ValueObjects\ProjectId;
 use Illuminate\Database\Seeder;
 
 /**
@@ -201,14 +202,15 @@ Schools and proposed campus: near Nanjangud, Karnataka",
     public function run(): void
     {
         $adapter = $this->container->make(PersistenceAdapterContract::class);
+        $projectId = $this->container->make(ProjectId::class);
 
         $this->command->info('ProductionSeeder: starting idempotent seed against Neon prod.');
 
         $this->seedCurrencies($adapter);
-        $this->seedPaymentProviders($adapter);
-        $this->seedSampleCampaign($adapter);
-        $this->seedAboutPage($adapter);
-        $this->seedLegalPage($adapter);
+        $this->seedPaymentProviders($adapter, $projectId);
+        $this->seedSampleCampaign($adapter, $projectId);
+        $this->seedAboutPage($adapter, $projectId);
+        $this->seedLegalPage($adapter, $projectId);
 
         $this->command->info('ProductionSeeder: complete.');
     }
@@ -247,7 +249,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
         }
     }
 
-    private function seedPaymentProviders(PersistenceAdapterContract $adapter): void
+    private function seedPaymentProviders(PersistenceAdapterContract $adapter, ProjectId $projectId): void
     {
         $this->command->info('  → payment_providers');
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
@@ -264,11 +266,11 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 "INSERT INTO payment_providers
                     (code, display_name, is_active, priority, supported_currencies,
                      min_amount_minor, max_amount_minor, configuration,
-                     created_at, updated_at)
+                     created_at, updated_at, project_id)
                  VALUES
                     (:code, :name, :active, :priority, :currencies::CHAR(3)[],
                      :min, :max, '{}'::jsonb,
-                     :now, :now)
+                     :now, :now, :project_id)
                  ON CONFLICT (code) DO UPDATE SET
                     display_name         = EXCLUDED.display_name,
                     is_active            = EXCLUDED.is_active,
@@ -286,6 +288,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                     'min'         => $p['min_amount_minor'],
                     'max'         => $p['max_amount_minor'],
                     'now'         => $now,
+                    'project_id'  => $projectId->value(),
                 ]
             );
             if ($r->isFailure()) {
@@ -294,7 +297,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
         }
     }
 
-    private function seedSampleCampaign(PersistenceAdapterContract $adapter): void
+    private function seedSampleCampaign(PersistenceAdapterContract $adapter, ProjectId $projectId): void
     {
         $this->command->info('  → campaigns (sample)');
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
@@ -305,14 +308,14 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 id, slug, title, description, short_description, category,
                 state, currency_code, target_amount_minor,
                 is_featured, display_order, starts_at, ends_at,
-                metadata, created_at, updated_at
+                metadata, created_at, updated_at, project_id
              ) VALUES (
                 :id, :slug, :title, :description, :short, :category,
                 :state, :currency_code, :target,
                 :featured, :display_order,
                 NOW() + (:start_days || ' days')::interval,
                 NOW() + (:end_days   || ' days')::interval,
-                '{}'::jsonb, :now, :now
+                '{}'::jsonb, :now, :now, :project_id
              )
              ON CONFLICT (id) DO UPDATE SET
                 title              = EXCLUDED.title,
@@ -341,6 +344,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 'start_days'      => (string) $c['starts_at_offset_days'],
                 'end_days'        => (string) $c['ends_at_offset_days'],
                 'now'             => $now,
+                'project_id'      => $projectId->value(),
             ]
         );
         if ($r->isFailure()) {
@@ -354,7 +358,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
      * `about-fallbacks.ts` defaults so the page is fully rendered the
      * moment the row lands.
      */
-    private function seedAboutPage(PersistenceAdapterContract $adapter): void
+    private function seedAboutPage(PersistenceAdapterContract $adapter, ProjectId $projectId): void
     {
         $this->command->info('  → static_pages (about)');
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
@@ -387,14 +391,14 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 homepage_content, about_page_content,
                 state, is_homepage, display_order,
                 published_at, last_published_at,
-                created_at, updated_at, created_by, updated_by
+                created_at, updated_at, created_by, updated_by, project_id
              ) VALUES (
                 :id, :slug, :title, :meta_description,
                 :body_json, :body_html, :seo_metadata,
                 NULL, :about_page_content,
                 'published', :is_homepage, :display_order,
                 :now, :now,
-                :now, :now, 'system', 'system'
+                :now, :now, 'system', 'system', :project_id
              )
              ON CONFLICT (slug) WHERE deleted_at IS NULL DO UPDATE SET
                 title              = EXCLUDED.title,
@@ -421,6 +425,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 'is_homepage'        => $a['is_homepage'] ? 'true' : 'false',
                 'display_order'      => $a['display_order'],
                 'now'                => $now,
+                'project_id'         => $projectId->value(),
             ]
         );
         if ($r->isFailure()) {
@@ -523,7 +528,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
      * `assertStillValid()` is implicitly invoked through the
      * repository's `update()` call.
      */
-    private function seedLegalPage(PersistenceAdapterContract $adapter): void
+    private function seedLegalPage(PersistenceAdapterContract $adapter, ProjectId $projectId): void
     {
         $this->command->info('  → static_pages (legal)');
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
@@ -560,14 +565,14 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 homepage_content, about_page_content, legal_page_content,
                 state, is_homepage, display_order,
                 published_at, last_published_at,
-                created_at, updated_at, created_by, updated_by
+                created_at, updated_at, created_by, updated_by, project_id
              ) VALUES (
                 :id, :slug, :title, :meta_description,
                 :body_json, :body_html, :seo_metadata,
                 NULL, NULL, :legal_page_content,
                 'published', :is_homepage, :display_order,
                 :now, :now,
-                :now, :now, 'system', 'system'
+                :now, :now, 'system', 'system', :project_id
              )
              ON CONFLICT (slug) WHERE deleted_at IS NULL DO UPDATE SET
                 title              = EXCLUDED.title,
@@ -594,6 +599,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
                 'is_homepage'         => $l['is_homepage'] ? 'true' : 'false',
                 'display_order'       => $l['display_order'],
                 'now'                 => $now,
+                'project_id'          => $projectId->value(),
             ]
         );
         if ($r->isFailure()) {

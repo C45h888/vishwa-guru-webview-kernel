@@ -9,12 +9,14 @@ use App\Payments\Domain\Enums\DonationState;
 use App\Payments\Domain\Repositories\DonationRepositoryContract;
 use App\Persistence\Contracts\PersistenceAdapterContract;
 use App\Persistence\ValueObjects\EntityId;
+use App\Shared\ValueObjects\ProjectId;
 use RuntimeException;
 
 final class DonationRepository implements DonationRepositoryContract
 {
     public function __construct(
         private readonly PersistenceAdapterContract $adapter,
+        private readonly ProjectId $projectId,
     ) {}
 
     public function findById(EntityId $id): ?Donation
@@ -96,7 +98,7 @@ final class DonationRepository implements DonationRepositoryContract
             submitted_at, payment_initiated_at, payment_verified_at,
             receipt_generated_at, completed_at, failed_at, cancelled_at,
             created_at, updated_at, deleted_at
-        ) VALUES (
+        , project_id) VALUES (
             :id, :campaign_id, :donor_id, :donor_name_snapshot, :donor_email_snapshot,
             :donor_phone_snapshot, :donor_pan_snapshot, :donor_address_snapshot,
             :amount_minor, :currency_code, :is_anonymous, :dedication,
@@ -107,9 +109,10 @@ final class DonationRepository implements DonationRepositoryContract
             :submitted_at, :payment_initiated_at, :payment_verified_at,
             :receipt_generated_at, :completed_at, :failed_at, :cancelled_at,
             :created_at, :updated_at, :deleted_at
-        )';
+        , :project_id)';
 
         $params = [
+            'project_id' => $this->projectId->value(),
             'id' => $row['id'],
             'campaign_id' => $row['campaign_id'],
             'donor_id' => $row['donor_id'],
