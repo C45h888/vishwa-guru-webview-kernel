@@ -24,7 +24,7 @@ use RuntimeException;
  *
  * `isUpcoming` is computed at DTO build time as `$startsAt >= $now`.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 829-875
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 829-875
  *
  * @implements EventRepositoryContract
  */

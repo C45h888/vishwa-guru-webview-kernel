@@ -13,7 +13,7 @@ use InvalidArgumentException;
  * Contact Information entity.
  *
  * Mirrors the `contact_information` table from
- * `database/schema-neon/V1-schema.sql` lines 362-375. Read-only in V1 —
+ * `database/schema/V1-schema.sql` lines 362-375. Read-only in V1 —
  * no state machine, admin SQL mutation only. Phase 4 adds the admin
  * mutation API.
  *

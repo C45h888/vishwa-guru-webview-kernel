@@ -14,7 +14,7 @@ use InvalidArgumentException;
 /**
  * Donor aggregate root.
  *
- * Mirrors the `donors` table defined in `schema-neon/V1-schema.sql`.
+ * Mirrors the `donors` table defined in `schema/V1-schema.sql`.
  * Donors are the deduplicated, persistent identity behind a donation.
  * Anonymous donations may carry donor_id=NULL — Donor is only created
  * for identified donors.

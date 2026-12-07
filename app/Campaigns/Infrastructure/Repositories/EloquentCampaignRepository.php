@@ -22,7 +22,7 @@ use RuntimeException;
  *
  * Displayable = state IN ('active','completed') AND deleted_at IS NULL.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 381-424
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 381-424
  *
  * @implements CampaignRepositoryContract
  */

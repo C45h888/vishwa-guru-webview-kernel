@@ -34,6 +34,18 @@ final class ReconcileMigrationNamesCommandTest extends TestCase
         DB::table('migrations')->insert($rows);
     }
 
+    /**
+     * RefreshDatabase runs every migration, so `migrations` is already full of
+     * current-name rows. These tests assert on an exact row set, so start from
+     * an empty table.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        DB::table('migrations')->delete();
+    }
+
     private function recorded(): array
     {
         return DB::table('migrations')->orderBy('id')->pluck('migration')->all();

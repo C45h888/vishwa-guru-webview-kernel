@@ -21,7 +21,7 @@ use Illuminate\Database\Seeder;
  *   - Idempotent: every INSERT uses ON CONFLICT … DO UPDATE so the
  *     seeder is safe to re-run (idempotent doctrine per AGENTS.md).
  *   - Pure data: no schema modifications. Schema lives in
- *     schema-neon/V1-schema.sql + Laravel migrations.
+ *     schema/V1-schema.sql + Laravel migrations.
  *   - Adapter-only: every write goes through PersistenceAdapterContract,
  *     never the DB:: facade. Doctrine: repository boundary.
  *
@@ -204,7 +204,7 @@ Schools and proposed campus: near Nanjangud, Karnataka",
         $adapter = $this->container->make(PersistenceAdapterContract::class);
         $projectId = $this->container->make(ProjectId::class);
 
-        $this->command->info('ProductionSeeder: starting idempotent seed against Neon prod.');
+        $this->command->info('ProductionSeeder: starting idempotent seed against the production database.');
 
         $this->seedCurrencies($adapter);
         $this->seedPaymentProviders($adapter, $projectId);

@@ -8,7 +8,7 @@ namespace App\Payments\Domain\Enums;
  * Classification of a payment failure.
  *
  * The string values MUST match the `failure_classification` PostgreSQL
- * enum defined in `schema-neon/V1-schema.sql`. The FailureStateManager
+ * enum defined in `schema/V1-schema.sql`. The FailureStateManager
  * is the only component that may assign a classification to a failure;
  * downstream code MUST read it from the persisted FailureState entity.
  *

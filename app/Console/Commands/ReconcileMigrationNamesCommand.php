@@ -22,9 +22,9 @@ use Illuminate\Support\Facades\Schema;
  * renamed files all read as "pending" and `php artisan migrate` tries to
  * re-run them against a schema that already has their effects.
  *
- * Verified drift on both the live Neon database and the Nhost `appdb`:
- * 14 recorded rows use pre-prefix names, which makes 17 of the 26 local
- * files appear unapplied.
+ * Verified drift on the Nhost `appdb` (and, before cutover, on the Neon
+ * database it replaced): 14 recorded rows use pre-prefix names, which makes
+ * 17 of the 26 local files appear unapplied.
  *
  * ## What it does
  *

@@ -11,7 +11,7 @@ use App\Shared\ValueObjects\ProjectId;
 
 /**
  * Eloquent-less repository over `trust_identities` via the canonical
- * PersistenceAdapter (raw SQL, portable across Neon pgsql + sqlite test
+ * PersistenceAdapter (raw SQL, portable across pgsql + sqlite test
  * mirror — same pattern as ReceiptRepository).
  */
 final class TrustIdentityRepository implements TrustIdentityRepositoryContract

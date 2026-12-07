@@ -394,7 +394,7 @@ return new class extends Migration
 
         // ── file_assets ────────────────────────────────────────────────────
         // Phase 1 closure: the FileAssetRepository concrete impl needs this
-        // table in the SQLite test schema. Mirrors schema-neon/V1-schema.sql
+        // table in the SQLite test schema. Mirrors schema/V1-schema.sql
         // §11 with SQLite type rewrites (BOOLEAN → INTEGER, TIMESTAMPTZ → TEXT,
         // JSONB → TEXT, ENUM file_owner_type → TEXT).
         Schema::create('file_assets', function (Blueprint $table) {

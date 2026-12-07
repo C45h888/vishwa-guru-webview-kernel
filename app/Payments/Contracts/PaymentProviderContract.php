@@ -8,7 +8,7 @@ use App\Payments\Domain\Enums\Currency;
 
 /**
  * Marker + capability declaration for a payment provider.
- * Implementations: RazorpayProvider, PayPalProvider, NeonProvider.
+ * Implementations: RazorpayProvider, PayPalProvider, InMemoryProvider.
  */
 interface PaymentProviderContract
 {

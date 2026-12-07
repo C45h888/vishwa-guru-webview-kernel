@@ -16,7 +16,7 @@ use RuntimeException;
  * PersistenceAdapterContract::query(). State filter = 'published' AND
  * deleted_at IS NULL. Ordered by display_order ASC, id ASC.
  *
- * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema-neon/V1-schema.sql lines 791-823
+ * @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/database/schema/V1-schema.sql lines 791-823
  *
  * @implements GalleryImageRepositoryContract
  */

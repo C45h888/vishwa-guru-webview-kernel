@@ -18,7 +18,7 @@ use LogicException;
  * Hero Banner entity.
  *
  * Mirrors the `hero_banners` table defined in
- * `database/schema-neon/V1-schema.sql` lines 299-319. Hero banners share
+ * `database/schema/V1-schema.sql` lines 299-319. Hero banners share
  * the `static_page_state` enum (DRAFT / PUBLISHED / UPDATED / ARCHIVED)
  * and the StaticPageStateMachine — they're CMS-managed assets.
  *

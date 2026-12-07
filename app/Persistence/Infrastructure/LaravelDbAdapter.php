@@ -13,7 +13,7 @@ use Illuminate\Database\ConnectionInterface;
  * Laravel DB adapter — single implementation for both production and tests.
  *
  * Production: Laravel resolves the "pgsql" connection from config/database.php,
- * which points at the Neon PostgreSQL branch.
+ * which points at the configured PostgreSQL database.
  *
  * Tests: phpunit.xml sets DB_CONNECTION=sqlite + DB_DATABASE=:memory:,
  * so Laravel resolves the "sqlite" connection. The RefreshDatabase trait
@@ -147,7 +147,7 @@ final class LaravelDbAdapter implements PersistenceAdapterContract
      *   - identifier: stable adapter handle (always "laravel-db" for this impl)
      *   - is_connected: best-effort liveness (does not ping the DB)
      *   - database / host: from the resolved PDO connection (may be null)
-     *   - application_name: surfaced for Neon ops dashboards
+     *   - application_name: surfaced in pg_stat_activity / server logs
      *
      * Doctrine: never throws. Returns Result::failure on introspection error.
      *

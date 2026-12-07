@@ -20,7 +20,7 @@ use InvalidArgumentException;
 /**
  * Payment aggregate root.
  *
- * Mirrors the `payments` table defined in `schema-neon/V1-schema.sql`.
+ * Mirrors the `payments` table defined in `schema/V1-schema.sql`.
  * Mutators enforce the schema's status<->timestamp/amount correlation
  * CHECK constraints at the domain layer so violations surface before
  * persistence.

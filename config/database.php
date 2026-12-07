@@ -5,23 +5,36 @@ declare(strict_types=1);
 return [
     'default' => env('DB_CONNECTION', 'pgsql'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Database Role
+    |--------------------------------------------------------------------------
+    |
+    | Which grant tier the runtime is connecting with. Surfaced by
+    | PostgresConnectionConfig in /health and `temple:postgres:ping` so
+    | operators can verify the runtime is not holding DDL rights.
+    |
+    | Values: migrate (DDL only), app (read-write), reader (read-only).
+    |
+    */
+
+    'role' => env('DB_ROLE', 'app'),
+
     'connections' => [
         // ════════════════════════════════════════════════════════════════════
-        // PRIMARY CONNECTION BLOCK — drives external PostgreSQL connections,
-        // including production Neon, via a single configuration path.
+        // PRIMARY CONNECTION BLOCK — drives every PostgreSQL connection via
+        // a single configuration path.
         //
         // HOW IT WORKS:
         //   - Set DB_CONNECTION=pgsql  (the default — never needs changing)
-        //   - Set DATABASE_URL to your connection string (see .env.local)
-        //     The pooled Neon endpoint (ep-xxx-pooler) is recommended for
-        //     production (handles connection storm burst). Use the direct
-        //     endpoint (port 5432, no -pooler suffix) for migrations or
-        //     bulk DDL where connection lifetime is long.
+        //   - Either set DATABASE_URL, or use the discrete DB_HOST / DB_PORT /
+        //     DB_DATABASE / DB_USERNAME / DB_PASSWORD keys. The self-hosted
+        //     substrate uses the discrete form.
         //   - Laravel's PostgresConnector reads sslmode from the explicit
         //     config key below and forwards it on the PDO DSN
         //     (PostgresConnector::addSslOptions).
-        //   - application_name is set here so Neon console / pg_stat_activity
-        //     shows "temple-trust" instead of "psql" as the connected app.
+        //   - application_name is set here so pg_stat_activity shows
+        //     "temple-trust" instead of "psql" as the connected app.
         //
         // For SSL strictness levels, see the comment on 'sslmode' below.
         // ════════════════════════════════════════════════════════════════════
@@ -50,44 +63,26 @@ return [
             // PDO DSN. This is THE correct Laravel-10-native path.
             //
             // For Postgres SSL strictness levels:
-            //   'disable'    → no SSL (NEVER use for Neon — will be rejected)
+            //   'disable'    → no SSL (only acceptable for a local/private transport)
             //   'allow'      → prefer plain, fallback to SSL
             //   'prefer'     → try SSL, fall back to plain
-            //   'require'    → REQUIRE SSL (Neon minimum)
+            //   'require'    → REQUIRE SSL (minimum for any remote host)
             //   'verify-ca'  → REQUIRE + verify CA cert
             //   'verify-full'→ REQUIRE + verify CA + verify hostname
             //
-            // Neon enforces sslmode=require; we set it as the hard default.
-            // Override via DB_SSLMODE env var (set to empty only for a
-            // self-hosted PostgreSQL endpoint that does not offer TLS).
-            'sslmode'          => env('DB_SSLMODE', 'require') ?: null,
-        ],
-
-        // Alias — DB_CONNECTION=neon maps to the same pgsql block above.
-        // Both blocks share the same sslmode forwarding logic via env().
-        // The 'neon' block exists for legacy .env files that already set
-        // DB_CONNECTION=neon and for teams that prefer the explicit name.
-        'neon' => [
-            'driver'           => 'pgsql',
-            'url'              => env('DATABASE_URL'),
-            'host'             => env('DB_HOST') ?: null,
-            'port'             => env('DB_PORT') ?: null,
-            'database'         => env('DB_DATABASE', 'neondb') ?: null,
-            'username'         => env('DB_USERNAME', 'neondb_owner') ?: null,
-            'password'         => env('DB_PASSWORD') ?: null,
-            'charset'          => env('DB_CHARSET', 'utf8'),
-            'prefix'           => env('DB_PREFIX', ''),
-            'prefix_indexes'   => true,
-            'search_path'      => 'public',
-            'application_name' => 'temple-trust',
+            // Default is `require` so a remote database is never reached in
+            // the clear. Override via DB_SSLMODE — set it empty for a
+            // self-hosted endpoint on a local/private transport that does
+            // not offer TLS (PostgresDiagnosticsProbe enforces TLS only for
+            // remote hosts, so this is safe rather than a silent downgrade).
             'sslmode'          => env('DB_SSLMODE', 'require') ?: null,
         ],
 
         'sqlite' => [
             // SQLite connection must NOT consult DATABASE_URL — that env
-            // is the Neon Postgres URL in this project and Laravel's
+            // is the Postgres URL in this project and Laravel's
             // parseUrlConfig would overwrite `driver` with pgsql plus
-            // inject Neon credentials, turning a "sqlite" connection
+            // inject Postgres credentials, turning a "sqlite" connection
             // into a pgsql one and breaking every SQLite-backed test
             // (RefreshDatabase, feature suite, the CMS probe runner).
             // Keep this block pure-file/local only.

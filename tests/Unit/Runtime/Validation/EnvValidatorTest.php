@@ -46,8 +46,7 @@ final class EnvValidatorTest extends TestCase
         $this->assertTrue($matrix['CACHE_STORE']);
         $this->assertTrue($matrix['QUEUE_CONNECTION']);
         $this->assertTrue($matrix['REDIS_HOST']);
-        $this->assertTrue($matrix['NEON_BRANCH']);
-        $this->assertTrue($matrix['NEON_ROLE']);
+        $this->assertTrue($matrix['PROJECT_ID']);
         $this->assertTrue($matrix['RAZORPAY_KEY_ID']);
         $this->assertTrue($matrix['RAZORPAY_KEY_SECRET']);
         $this->assertTrue($matrix['RAZORPAY_WEBHOOK_SECRET']);
@@ -66,8 +65,7 @@ final class EnvValidatorTest extends TestCase
             'CACHE_STORE' => 'redis',
             'QUEUE_CONNECTION' => 'redis',
             'REDIS_HOST' => '127.0.0.1',
-            'NEON_BRANCH' => 'main',
-            'NEON_ROLE' => 'app',
+            'PROJECT_ID' => '01K0TEST000000000000000000',
             'RAZORPAY_KEY_ID' => 'rzp_test_1',
             'RAZORPAY_KEY_SECRET' => 'secret_1',
             'RAZORPAY_WEBHOOK_SECRET' => 'webhook_1',
@@ -91,8 +89,7 @@ final class EnvValidatorTest extends TestCase
             'CACHE_STORE' => 'redis',
             'QUEUE_CONNECTION' => 'redis',
             'REDIS_HOST' => '127.0.0.1',
-            'NEON_BRANCH' => 'main',
-            'NEON_ROLE' => 'app',
+            'PROJECT_ID' => '01K0TEST000000000000000000',
             'RAZORPAY_KEY_ID' => 'rzp_test_1',
             'RAZORPAY_KEY_SECRET' => 'secret_1',
             'RAZORPAY_WEBHOOK_SECRET' => 'webhook_1',

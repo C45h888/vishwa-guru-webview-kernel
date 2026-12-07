@@ -9,7 +9,7 @@
 (`PersistenceAdapterContract`) that every kernel's Eloquent-via-X
 repository reaches through. Owns the `RepositoryRegistry` (entity type
 → repository class) and the `EntityId` value object. Owns the
-Neon-PostgreSQL DoctrineCompliance substrate (`app/Persistence/Neon/`).
+PostgreSQL DoctrineCompliance substrate (`app/Persistence/Postgres/`).
 
 **Does NOT own:** business logic, gateway integrations, payment
 orchestration, or HTTP controllers. Persistence is a substrate, not a
@@ -18,10 +18,10 @@ business capability.
 **Outbound edges:**
 - None — Persistence is a dependency *root*, not a consumer.
 
-**Path-pinned:** `app/Persistence/Neon/` is referenced by
-`tests/Feature/Persistence/Neon/DoctrineComplianceTest.php` (three
+**Path-pinned:** `app/Persistence/Postgres/` is referenced by
+`tests/Feature/Persistence/Postgres/DoctrineComplianceTest.php` (three
 hardcoded `__DIR__` paths). This directory stays at
-`app/Persistence/Neon/` and is not reshuffled.
+`app/Persistence/Postgres/` and is not reshuffled.
 
 ## Contracts
 
@@ -69,10 +69,10 @@ would conflate substrate with business.
 
 ## Tests
 
-- `tests/Unit/Persistence/Neon/` — DoctrineCompliance unit tests
-  (schema-shape invariants against the canonical Neon DDL).
-- `tests/Unit/Persistence/Neon/ValueObjects/` — `EntityId` + related
+- `tests/Unit/Persistence/Postgres/` — DoctrineCompliance unit tests
+  (schema-shape invariants against the canonical PostgreSQL DDL).
+- `tests/Unit/Persistence/Postgres/ValueObjects/` — `EntityId` + related
   value-object unit tests.
 - `tests/Unit/Persistence/ValueObjects/` — generic value-object tests.
-- `tests/Feature/Persistence/Neon/` — DoctrineCompliance integration
+- `tests/Feature/Persistence/Postgres/` — DoctrineCompliance integration
   tests (incl. `Console/`, `Diagnostics/`).

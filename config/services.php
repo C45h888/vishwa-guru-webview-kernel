@@ -26,16 +26,6 @@ return [
             : 'https://api-m.paypal.com/',
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Neon PostgreSQL
-    |--------------------------------------------------------------------------
-    */
-
-    'neon' => [
-        'branch'   => env('NEON_BRANCH', 'main'),
-        'role'     => env('NEON_ROLE', 'app'),
-    ],
     // Analytics (Phase 1) — read by resources/views/app.blade.php.
     'gtm' => ['id' => env('GTM_ID')],
     'ga4' => ['id' => env('GA4_ID')],
