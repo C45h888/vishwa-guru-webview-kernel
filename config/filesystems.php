@@ -56,6 +56,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Named upload disks
+    |--------------------------------------------------------------------------
+    |
+    | Public media uploads (campaign covers, event banners) go to `media_disk`;
+    | legal documents are served from `documents_disk`. Both default to the
+    | local drivers so a fresh checkout works with no object storage. Point
+    | them at `minio` once the substrate bucket is provisioned.
+    |
+    */
+
+    'media_disk' => env('MEDIA_DISK', 'public'),
+
+    'documents_disk' => env('DOCUMENTS_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     */
@@ -76,6 +92,24 @@ return [
             'visibility' => 'public',
             'throw'      => false,
             'report'     => false,
+        ],
+
+        // Substrate object storage (MinIO, S3-compatible). The bucket is
+        // provisioned on the Nhost data substrate; the app reaches it over
+        // the Docker bridge, so the endpoint is the internal service name.
+        // Rows keep their existing paths — only `storage_disk` flips — so
+        // a per-file copy + byte-verify + row update migrates without
+        // touching any other column.
+        'minio' => [
+            'driver'                  => 's3',
+            'key'                     => env('MINIO_ACCESS_KEY'),
+            'secret'                  => env('MINIO_SECRET_KEY'),
+            'region'                  => env('MINIO_REGION', 'us-east-1'),
+            'bucket'                  => env('MINIO_BUCKET', 'temple-trust-media'),
+            'endpoint'                => env('MINIO_ENDPOINT', 'http://minio:9000'),
+            'use_path_style_endpoint' => env('MINIO_PATH_STYLE', true),
+            'throw'                   => false,
+            'report'                  => false,
         ],
 
     ],

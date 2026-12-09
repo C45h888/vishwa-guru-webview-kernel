@@ -135,10 +135,11 @@ final class CampaignCoverUploadService
             $hash,
             $ext,
         );
-        $disk = Storage::disk('public');
+        $diskName = (string) config('filesystems.media_disk', 'public');
+        $disk = Storage::disk($diskName);
         $writeResult = $disk->put($relativePath, $bytes);
         if ($writeResult === false) {
-            throw new RuntimeException('Failed to write cover image to the public disk.');
+            throw new RuntimeException('Failed to write cover image to the media disk.');
         }
 
         // Create the file_assets row.
@@ -148,7 +149,7 @@ final class CampaignCoverUploadService
             ownerType: 'campaign_cover', // must be a valid file_owner_type enum value
             ownerId: 'pending',   // resolved when the campaign is created/updated
             originalFilename: $originalFilename,
-            storageDisk: 'public',
+            storageDisk: $diskName,
             storagePath: $relativePath,
             mimeType: $mime,
             fileSizeBytes: $size,
