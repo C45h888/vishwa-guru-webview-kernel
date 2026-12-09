@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Auth\Nhost\Contracts\AdminAuthorizerContract;
+use App\Auth\Nhost\NhostUser;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +48,18 @@ final class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        // The Svelte admin overlays test `authUser.role === 'admin'`. Derive it
+        // live rather than trusting the value stored at login, so a revoked
+        // membership stops showing the edit affordance immediately. Anonymous
+        // visitors cost nothing: the authorizer is only consulted for a
+        // signed-in identity.
+        $role = null;
+        if ($user instanceof NhostUser) {
+            $role = $user->isRecovery
+                ? ((bool) config('auth.break_glass', false) ? 'admin' : null)
+                : (app(AdminAuthorizerContract::class)->isAdmin($user->getAuthIdentifier()) ? 'admin' : null);
+        }
+
         return array_merge(parent::share($request), [
             'appName' => (string) config('app.name'),
             // Short brand identifier used in the public site header so the
@@ -72,7 +86,7 @@ final class HandleInertiaRequests extends Middleware
                 'id' => $user->getKey(),
                 'name' => (string) $user->name,
                 'email' => (string) $user->email,
-                'role' => (string) $user->role,
+                'role' => (string) ($role ?? ''),
             ],
             // Razorpay environment flag (live|test). The webview uses
             // this to gate "Test mode" copy in the donate flow. Drives

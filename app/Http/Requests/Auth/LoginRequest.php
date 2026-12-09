@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use App\Auth\Nhost\Infrastructure\NhostCredentialsRejected;
+use App\Auth\Nhost\Infrastructure\NhostUnavailable;
+use App\Auth\Nhost\NhostIdentityService;
+use App\Auth\Nhost\NhostSessionGuard;
+use App\Auth\Nhost\NhostUser;
+use App\Auth\Recovery\RecoveryTokenService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -16,8 +21,6 @@ use Illuminate\Validation\ValidationException;
  *
  * Doctrine (mirrors Breeze 1.x's `inertia-common` Auth/LoginRequest):
  *   - Validation rules are intentionally minimal: email + password.
- *     Extra fields (remember-me, captcha, etc.) are not needed in Pass 1
- *     because the admin surface is single-tenant and single-user.
  *   - `authenticate()` runs ONLY after `ensureIsNotRateLimited()` so the
  *     throttle counter increments ONLY on real credential failures —
  *     not on validation errors (e.g. malformed email syntax). This keeps
@@ -26,7 +29,10 @@ use Illuminate\Validation\ValidationException;
  *     don't share a counter, and one admin on the same email can't lock
  *     themselves out across sessions.
  *   - On lockout we fire the `Lockout` event AND throw — Breeze canonical.
- *     Future event listener can hook in for alerting.
+ *
+ * Identity is owned by Nhost Auth. This request never verifies a password
+ * locally; it delegates to {@see NhostIdentityService}, which asks Auth and
+ * then resolves admin authorisation from the substrate's project registry.
  */
 final class LoginRequest extends FormRequest
 {
@@ -45,9 +51,14 @@ final class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
+        // A recovery token is an alternative to credentials, so email and
+        // password are only required when no token was supplied.
+        $credentialsRequired = $this->filled('recovery_token') ? 'nullable' : 'required';
+
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => [$credentialsRequired, 'string', 'email'],
+            'password' => [$credentialsRequired, 'string'],
+            'recovery_token' => ['nullable', 'string'],
         ];
     }
 
@@ -63,7 +74,49 @@ final class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $guard = $this->container->make('auth')->guard('web');
+
+        // Break-glass first, and only when explicitly enabled. A recovery
+        // token bypasses Nhost entirely, so it must never be reachable by
+        // accident.
+        if ($this->filled('recovery_token')) {
+            $jti = $this->container->make(RecoveryTokenService::class)->consume(
+                (string) $this->input('recovery_token')
+            );
+
+            if ($jti === null) {
+                RateLimiter::hit($this->throttleKey());
+
+                throw ValidationException::withMessages([
+                    'recovery_token' => 'That recovery token is invalid, expired, or already used.',
+                ]);
+            }
+
+            if (! $guard instanceof NhostSessionGuard) {
+                throw ValidationException::withMessages([
+                    'recovery_token' => 'Break-glass is not available on this guard.',
+                ]);
+            }
+
+            $guard->login(NhostUser::recovery(
+                $jti,
+                (string) ($this->input('email') ?: 'breakglass@localhost'),
+            ));
+
+            RateLimiter::clear($this->throttleKey());
+
+            return;
+        }
+
+        try {
+            $identity = $this->container->make(NhostIdentityService::class)->authenticate(
+                (string) $this->input('email'),
+                (string) $this->input('password'),
+            );
+        } catch (NhostCredentialsRejected | NhostUnavailable) {
+            // Both fail the login identically. An unreachable Auth service is
+            // NOT a reason to fall back to another credential path — recovery
+            // is an explicit operator action.
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -71,8 +124,24 @@ final class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! $guard instanceof NhostSessionGuard) {
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
+        }
+
+        $guard->login($identity);
+
         RateLimiter::clear($this->throttleKey());
     }
+
+    /**
+     * The identity a consumed recovery token grants.
+     *
+     * There is no stored account behind it: it is a synthetic identity whose
+     * id is the token's own jti, so audit rows written during a break-glass
+     * session are traceable to the token rather than to a person.
+     */
 
     /**
      * Ensure the login request is not rate limited.

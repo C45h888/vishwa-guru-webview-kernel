@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin\Campaigns;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\InteractsWithNhost;
 use Tests\TestCase;
 
 /**
@@ -23,6 +23,16 @@ use Tests\TestCase;
 final class IndexControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithNhost;
+
+    private const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fakeAuthorizer([self::ADMIN_ID]);
+    }
 
     #[Test]
     public function test_unauthenticated_redirects_to_login(): void
@@ -34,8 +44,7 @@ final class IndexControllerTest extends TestCase
     #[Test]
     public function test_admin_sees_all_campaigns_including_drafts(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin);
+        $this->actingAsNhost(self::ADMIN_ID);
 
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
         // One active campaign
@@ -81,9 +90,8 @@ final class IndexControllerTest extends TestCase
     #[Test]
     public function test_non_admin_gets_403(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
-        $user->role = 'editor';   // bypass DB CHECK for assertion
-        $this->actingAs($user);
+        // A signed-in identity that holds no project membership.
+        $this->actingAsNhost('22222222-2222-4222-8222-222222222222');
 
         $response = $this->get('/admin/campaigns');
 

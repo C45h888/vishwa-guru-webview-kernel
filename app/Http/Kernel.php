@@ -73,9 +73,10 @@ class Kernel extends HttpKernel
         // \IdempotencyKeyRepository). The two are unrelated concepts.
         'idempotency' => \App\Http\Middleware\IdempotencyMiddleware::class,
         'webhook-dedupe' => \App\Http\Middleware\WebhookDedupeMiddleware::class,
-        // Phase 4: Admin Kernel — role gate for /admin/* routes.
+        // Phase 4: Admin Kernel — membership gate for /admin/* routes.
         // Distinct from `auth` (which only checks "logged in"); this
-        // middleware additionally checks `User::isAdmin()`.
+        // middleware re-checks the Nhost identity's active project
+        // membership live on every request.
         // @see /Users/kamii/Vishwaguru-webview-kernel/vishwa-guru-webview-kernel/app/Http/Middleware/EnsureUserIsAdmin.php
         'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
     ];

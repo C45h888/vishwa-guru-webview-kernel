@@ -7,17 +7,18 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Admin Auth Routes — minimal Breeze-equivalent surface
+| Admin Auth Routes — Nhost-backed login + logout
 |--------------------------------------------------------------------------
 |
 | ONLY login + logout are wired. Register, forgot-password, reset-password,
-| email-verification, and confirm-password are INTENTIONALLY ABSENT because:
-|   - Single canonical admin: registration is not a public surface
-|   - Admin credentials are managed via env (ADMIN_EMAIL/ADMIN_PASSWORD)
-|     and the AdminSeeder — not via a "forgot password" flow
+| email-verification, and confirm-password are INTENTIONALLY ABSENT because
+| Nhost Auth owns the account lifecycle and this surface only consumes it:
+|   - No local credential store exists — passwords are never handled here.
+|   - Registration is not a public surface; the admin identity is
+|     provisioned in Nhost Auth and authorised via project membership.
 |   - AGENTS.md "Phase 4 work must not be partially implemented" — we
 |     either build these flows (with their tests + UI + rate limits +
-|     email integration) or omit them. Pass 1 omits them.
+|     email integration) or omit them. This surface omits them.
 |
 | When/if the temple trust ever needs multiple admins, the standard
 | Laravel flows land behind their own constitutional section. Until
