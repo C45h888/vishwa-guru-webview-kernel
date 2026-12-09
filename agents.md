@@ -562,18 +562,26 @@ Public-site edit affordance: when `authUser.role === 'admin'`, the public Campai
 
 ## Authorization model
 
-  - Single role: `'admin'`. CHECK constraint on the table rejects any other value. Multi-role expansion is a follow-on migration, not a code redesign.
+  Identity is owned by Nhost Auth; this application holds no credential
+  store and no local `users` table (dropped in `2026_12_09_00000{1,2}`).
+  Admin access is derived live from the substrate: an identity holding an
+  ACTIVE membership of the configured role on `PROJECT_ID` in
+  `platform.project_memberships` is an admin.
   - Middleware aliases in `app/Http/Kernel.php`:
       - `auth`   — Illuminate's canonical, redirects unauthenticated → /login
       - `guest`  — `App\Http\Middleware\RedirectIfAuthenticated` redirects authenticated → /admin
-      - `admin`  — `App\Http\Middleware\EnsureUserIsAdmin` enforces `User::isAdmin() === true`, else 403
+      - `admin`  — `App\Http\Middleware\EnsureUserIsAdmin` re-checks the
+        Nhost identity's project membership live on every request, else 403.
+        Fails closed: an unreachable registry denies access.
   - Route group: `/admin/*` mounted under `['web', 'auth', 'admin']` (see `routes/admin.php`).
 
-## Canonical admin seeding
+## Canonical admin provisioning
 
-  - `database/seeders/AdminSeeder.php` reads `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` from env.
-  - Idempotent: re-runs update the existing row's password + role + name via `ON CONFLICT (email) DO UPDATE`.
-  - Default password `changeme-admin-2026` is intentionally weak so a missing env var produces a loud warning to stderr; production must override.
+  The admin identity is provisioned in Nhost Auth (`auth.users`, verified
+  email) and granted membership on the production project in
+  `platform.project_memberships`. There is no seeder: `AdminSeeder.php` and
+  the local `users` row it maintained were removed with the credential store.
+  A pre-drop `pg_dump` of the table is kept with the substrate backups.
 
 ## Architectural invariants
 

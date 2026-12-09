@@ -124,10 +124,11 @@ final class EventBannerUploadService
             $hash,
             $ext,
         );
-        $disk = Storage::disk('public');
+        $diskName = (string) config('filesystems.media_disk', 'public');
+        $disk = Storage::disk($diskName);
         $writeResult = $disk->put($relativePath, $bytes);
         if ($writeResult === false) {
-            throw new RuntimeException('Failed to write banner image to the public disk.');
+            throw new RuntimeException('Failed to write banner image to the media disk.');
         }
 
         $fileAssetId = (string) Str::ulid();
@@ -136,7 +137,7 @@ final class EventBannerUploadService
             ownerType: 'event_banner', // must be a valid file_owner_type enum value
             ownerId: 'pending',
             originalFilename: $originalFilename,
-            storageDisk: 'public',
+            storageDisk: $diskName,
             storagePath: $relativePath,
             mimeType: $mime,
             fileSizeBytes: $size,
