@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin\Events;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\InteractsWithNhost;
 use Tests\TestCase;
 
 /**
@@ -16,12 +16,17 @@ use Tests\TestCase;
 final class UpdateControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithNhost;
+
+    private const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
 
     private const EVENT_ID = '01EXISTING00000000000EVENT0';
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->fakeAuthorizer([self::ADMIN_ID]);
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
         DB::table('events')->insert([
             'id' => self::EVENT_ID,
@@ -44,9 +49,9 @@ final class UpdateControllerTest extends TestCase
         ]);
     }
 
-    private function admin(): User
+    private function admin(): \App\Auth\Nhost\NhostUser
     {
-        return User::factory()->create(['role' => 'admin']);
+        return $this->actingAsNhost(self::ADMIN_ID);
     }
 
     private function validPayload(array $overrides = []): array

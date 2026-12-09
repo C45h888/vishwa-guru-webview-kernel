@@ -194,8 +194,9 @@ Architectural drift caused by an out-of-date `Kernel.md` is considered
 the same class of defect as an out-of-date doc-comment — fix it in the
 same commit.
 
-The current ten `Kernel.md` files:
+The current eleven `Kernel.md` files:
 
+- `app/Auth/Kernel.md`
 - `app/Campaigns/Kernel.md`
 - `app/Cms/Kernel.md`
 - `app/Events/Kernel.md`

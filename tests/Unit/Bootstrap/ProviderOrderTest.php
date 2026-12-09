@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bootstrap;
 
+use App\Auth\Nhost\Providers\AuthServiceProvider;
 use App\Campaigns\Providers\CampaignsServiceProvider;
 use App\Cms\Providers\CmsServiceProvider;
 use App\Events\Providers\EventsServiceProvider;
@@ -19,8 +20,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Pins the doctrine ordering invariants documented at bootstrap/providers.php:17-35
  * to a hard test. The order encodes boot-time dependency invariants (Shared →
- * Persistence → Runtime → Redis → Queue → Payments → Cms → Campaigns → Gallery →
- * Events); reordering the canonical array silently breaks those invariants
+ * Persistence → Auth → Runtime → Redis → Queue → Payments → Cms → Campaigns →
+ * Gallery → Events); reordering the canonical array silently breaks those invariants
  * because nothing else records them.
  *
  * This test fails fast if anyone reorders an entry without updating both the
@@ -35,7 +36,8 @@ final class ProviderOrderTest extends TestCase
     {
         return [
             [SharedServiceProvider::class,      PersistenceServiceProvider::class, 'Shared → Persistence'],
-            [PersistenceServiceProvider::class, RuntimeServiceProvider::class,      'Persistence → Runtime'],
+            [PersistenceServiceProvider::class, AuthServiceProvider::class, 'Persistence → Auth'],
+            [AuthServiceProvider::class, RuntimeServiceProvider::class, 'Auth → Runtime'],
             [RuntimeServiceProvider::class,     RedisServiceProvider::class,         'Runtime → Redis'],
             [RedisServiceProvider::class,       QueueServiceProvider::class,         'Redis → Queue'],
             [QueueServiceProvider::class,       PaymentsServiceProvider::class,      'Queue → Payments'],

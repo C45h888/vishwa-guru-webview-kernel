@@ -194,7 +194,9 @@ final class Handler extends ExceptionHandler
             'id' => $user->getKey(),
             'name' => (string) $user->name,
             'email' => (string) $user->email,
-            'role' => (string) $user->role,
+            // Derived live by HandleInertiaRequests; the error page reuses
+            // whatever the shared prop already resolved.
+            'role' => (string) ($user->role ?? ''),
         ];
     }
 

@@ -16,6 +16,8 @@
 |   - Add a provider here; do not edit config/app.php's provider list.
 |   - Order is significant. Boot-order invariants:
 |       Shared   → Persistence  (Persistence contracts must resolve first)
+|       Persistence → Auth     (Auth resolves PersistenceAdapterContract for
+|                                   the project-membership authorizer)
 |       Persistence → Runtime   (Runtime tags DatabaseHealthProbe on
 |                                   PersistenceAdapterContract)
 |       Runtime  → Redis        (Redis connector is wired by Runtime-side
@@ -47,6 +49,7 @@ return [
     App\Providers\RouteServiceProvider::class,
     App\Shared\Providers\SharedServiceProvider::class,
     App\Persistence\Providers\PersistenceServiceProvider::class,
+    App\Auth\Nhost\Providers\AuthServiceProvider::class,
     App\Runtime\Providers\RuntimeServiceProvider::class,
     App\Redis\Providers\RedisServiceProvider::class,
     App\Queue\Providers\QueueServiceProvider::class,

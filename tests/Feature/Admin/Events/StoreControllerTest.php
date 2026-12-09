@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin\Events;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\InteractsWithNhost;
 use Tests\TestCase;
 
 /**
@@ -16,10 +16,20 @@ use Tests\TestCase;
 final class StoreControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithNhost;
 
-    private function admin(): User
+    private const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
+
+    protected function setUp(): void
     {
-        return User::factory()->create(['role' => 'admin']);
+        parent::setUp();
+
+        $this->fakeAuthorizer([self::ADMIN_ID]);
+    }
+
+    private function admin(): \App\Auth\Nhost\NhostUser
+    {
+        return $this->actingAsNhost(self::ADMIN_ID);
     }
 
     private function validPayload(): array

@@ -4,52 +4,39 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\InteractsWithNhost;
 use Tests\TestCase;
 
 /**
- * AdminLoginTest — feature tests for the canonical admin login flow.
+ * AdminLoginTest — the admin login flow against Nhost Auth.
  *
- * Doctrine (AGENTS.md §"Phase 4: Admin Kernel"):
+ * Doctrine:
+ *   - Identity is owned by Nhost Auth. There is no local password, so these
+ *     tests assert on the Auth interaction, not on a users table.
  *   - The auth surface is login + logout only. Register, forgot-password,
- *     reset-password, email-verification are INTENTIONALLY absent — see
- *     routes/auth.php for the rationale.
- *   - All assertions go through the HTTP kernel (no bypassing auth
- *     to test components in isolation). Tests use the SQLite in-memory
- *     backend via RefreshDatabase.
- *   - The factory's DEFAULT_PASSWORD is 'password' (see UserFactory);
- *     tests that need a known plaintext reference this constant.
+ *     reset-password and email-verification are INTENTIONALLY absent — see
+ *     routes/auth.php.
+ *   - All assertions go through the HTTP kernel.
  */
 final class AdminLoginTest extends TestCase
 {
+    use InteractsWithNhost;
     use RefreshDatabase;
 
     private const TEST_EMAIL = 'admin@vishwaguru.test';
 
-    private const TEST_PASSWORD = 'password';   // mirrors UserFactory::DEFAULT_PASSWORD
+    private const TEST_PASSWORD = 'secret-password';
+
+    private const TEST_USER_ID = '11111111-1111-4111-8111-111111111111';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Clear any session state leaked from prior tests in the suite.
-        // AuthenticatedSessionController::store() uses redirect()->intended('/admin'),
-        // which reads session('url.intended'); if a prior test set it to '/',
-        // our explicit fallback is silently overridden. This makes every
-        // test in this class hermetic regardless of suite execution order.
-        // session-leak fix removed; refreshApplication resets state for each test.url.intended');
-    }
-
-    private function seedAdmin(): User
-    {
-        return User::factory()->create([
-            'email' => self::TEST_EMAIL,
-            'password' => Hash::make(self::TEST_PASSWORD),
-            'role' => 'admin',
-        ]);
+        $this->fakeAuthorizer([self::TEST_USER_ID]);
     }
 
     #[Test]
@@ -58,15 +45,13 @@ final class AdminLoginTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertOk();
-        $response->assertInertia(
-            fn ($page) => $page->component('Auth/Login')
-        );
+        $response->assertInertia(fn ($page) => $page->component('Auth/Login'));
     }
 
     #[Test]
     public function test_valid_credentials_login_and_redirect_to_admin(): void
     {
-        $this->seedAdmin();
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
 
         $response = $this->post('/login', [
             'email' => self::TEST_EMAIL,
@@ -74,15 +59,13 @@ final class AdminLoginTest extends TestCase
         ]);
 
         $response->assertRedirect('/admin');
-        $this->assertAuthenticatedAs(
-            User::where('email', self::TEST_EMAIL)->first()
-        );
+        $this->assertAuthenticated();
     }
 
     #[Test]
     public function test_invalid_password_returns_validation_error(): void
     {
-        $this->seedAdmin();
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
 
         $response = $this->post('/login', [
             'email' => self::TEST_EMAIL,
@@ -96,10 +79,11 @@ final class AdminLoginTest extends TestCase
     #[Test]
     public function test_unknown_email_returns_same_generic_error(): void
     {
-        // Doctrine: do NOT leak whether an email exists in the system.
-        // Both unknown email and bad password surface the same
-        // "auth.failed" message so the login form is a constant-time
-        // oracle, not an account-enumeration oracle.
+        // Doctrine: do NOT leak whether an email exists. Unknown email and bad
+        // password surface the same message, so the form is not an
+        // account-enumeration oracle.
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
+
         $response = $this->post('/login', [
             'email' => 'nobody@example.test',
             'password' => 'irrelevant',
@@ -110,9 +94,60 @@ final class AdminLoginTest extends TestCase
     }
 
     #[Test]
+    public function test_identity_without_admin_membership_is_rejected(): void
+    {
+        // Auth accepts the password, but the registry grants no membership —
+        // the login must still fail, with the same generic message.
+        $this->fakeAuthorizer([]);
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
+
+        $response = $this->post('/login', [
+            'email' => self::TEST_EMAIL,
+            'password' => self::TEST_PASSWORD,
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function test_unverified_email_is_rejected(): void
+    {
+        $this->fakeNhostSignIn(
+            self::TEST_EMAIL,
+            self::TEST_PASSWORD,
+            self::TEST_USER_ID,
+            emailVerified: false,
+        );
+
+        $response = $this->post('/login', [
+            'email' => self::TEST_EMAIL,
+            'password' => self::TEST_PASSWORD,
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function test_unreachable_auth_service_fails_the_login(): void
+    {
+        // An outage must NOT silently fall back to another credential path.
+        $this->fakeNhostUnavailable();
+
+        $response = $this->post('/login', [
+            'email' => self::TEST_EMAIL,
+            'password' => self::TEST_PASSWORD,
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    #[Test]
     public function test_throttled_after_five_failed_attempts(): void
     {
-        $this->seedAdmin();
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', [
@@ -134,14 +169,52 @@ final class AdminLoginTest extends TestCase
     #[Test]
     public function test_login_redirects_already_authenticated_admin_to_dashboard(): void
     {
-        $admin = $this->seedAdmin();
-        $this->actingAs($admin);
+        $this->actingAsNhost(self::TEST_USER_ID, self::TEST_EMAIL);
 
         $response = $this->get('/login');
 
-        // Laravel's `guest` middleware redirects authenticated users
-        // away from /login. The default redirect target is
-        // RouteServiceProvider::HOME; we send to /admin.
         $response->assertRedirect('/admin');
+    }
+
+    #[Test]
+    public function test_recovery_token_is_ignored_when_break_glass_is_off(): void
+    {
+        config(['auth.break_glass' => false]);
+        $this->fakeNhostSignIn(self::TEST_EMAIL, self::TEST_PASSWORD, self::TEST_USER_ID);
+
+        $response = $this->post('/login', [
+            'recovery_token' => 'anything-at-all',
+        ]);
+
+        $response->assertSessionHasErrors('recovery_token');
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function test_recovery_token_is_single_use(): void
+    {
+        config(['auth.break_glass' => true]);
+
+        $token = $this->app->make(\App\Auth\Recovery\RecoveryTokenService::class)
+            ->issue('test');
+
+        $first = $this->post('/login', ['recovery_token' => $token]);
+        $first->assertRedirect('/admin');
+
+        $this->post('/logout');
+
+        $second = $this->post('/login', ['recovery_token' => $token]);
+        $second->assertSessionHasErrors('recovery_token');
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function test_no_auth_http_call_is_made_for_an_anonymous_page(): void
+    {
+        Http::fake();
+
+        $this->get('/')->assertOk();
+
+        Http::assertNothingSent();
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin\Campaigns;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\InteractsWithNhost;
 use Tests\TestCase;
 
 /**
@@ -17,12 +17,17 @@ use Tests\TestCase;
 final class UpdateControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithNhost;
+
+    private const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
 
     private const CAMPAIGN_ID = '01EXISTING000000000000CAMPA0';
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->fakeAuthorizer([self::ADMIN_ID]);
         $now = (new \DateTimeImmutable())->format(DATE_ATOM);
         DB::table('currencies')->insert([
             'code' => 'INR', 'name' => 'Indian Rupee', 'symbol' => '₹',
@@ -50,9 +55,9 @@ final class UpdateControllerTest extends TestCase
         ]);
     }
 
-    private function admin(): User
+    private function admin(): \App\Auth\Nhost\NhostUser
     {
-        return User::factory()->create(['role' => 'admin']);
+        return $this->actingAsNhost(self::ADMIN_ID);
     }
 
     private function validPayload(array $overrides = []): array
