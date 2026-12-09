@@ -41,8 +41,8 @@ class RouteServiceProvider extends ServiceProvider
             // Phase 4: Admin kernel surface (/admin/*).
             // Triple-middleware pipeline is applied inside the file:
             //   web    — session, CSRF, cookies
-            //   auth   — must be logged in
-            //   admin  — must satisfy User::isAdmin()
+            //   auth   — must be logged in (Nhost session)
+            //   admin  — must hold an active project membership
             Route::middleware('web')
                 ->group(base_path('routes/admin.php'));
 
