@@ -96,9 +96,13 @@ final class NhostAuthClient
     public function verify(string $accessToken): bool
     {
         try {
+            // send() with no body: Auth 0.52 schema-validates the request
+            // body as an object, so post($url) — which submits an empty
+            // form body — is rejected with 400 even for a valid token.
+            // The broker's httpx call and curl both send no body at all.
             $response = Http::timeout($this->timeoutSeconds)
                 ->withToken($accessToken)
-                ->post($this->url('/token/verify'));
+                ->send('POST', $this->url('/token/verify'));
         } catch (ConnectionException $e) {
             throw new NhostUnavailable('Nhost Auth is unreachable.');
         }
